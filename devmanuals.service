@@ -1,0 +1,38 @@
+[Unit]
+Description=DevManuals Digital Bookstore (Go + Templ + HTMX + SQLite)
+Documentation=https://github.com/your-org/devmanuals
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=devmanuals
+Group=devmanuals
+WorkingDirectory=/opt/devmanuals
+EnvironmentFile=/opt/devmanuals/.env
+ExecStart=/opt/devmanuals/devmanuals
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/devmanuals/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+# Logs go to journald (view with: journalctl -u devmanuals -f)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=devmanuals
+
+[Install]
+WantedBy=multi-user.target

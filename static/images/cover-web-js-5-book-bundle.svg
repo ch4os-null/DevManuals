@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" width="560" height="440" role="img" aria-label="Complete 5-Book Web and JavaScript Bundle">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f1512"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#27272a" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="560" height="440" fill="url(#bg)"/>
+  <rect width="560" height="440" fill="url(#grid)"/>
+  <circle cx="280" cy="210" r="190" fill="#10b981" opacity="0.09"/>
+
+  <!-- 5-book fan -->
+  <g transform="translate(56,74) rotate(-8)">
+    <rect width="128" height="224" rx="6" fill="#141418" stroke="#3f3f46"/>
+    <rect width="6" height="224" rx="3" fill="#f97316"/>
+    <text x="18" y="34" fill="#fdba74" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">VOL. 01</text>
+    <text x="18" y="72" fill="#fafafa" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="800">HTML</text>
+    <text x="18" y="92" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="11">Beginners</text>
+  </g>
+  <g transform="translate(136,64) rotate(-4)">
+    <rect width="128" height="224" rx="6" fill="#11161f" stroke="#3f3f46"/>
+    <rect width="6" height="224" rx="3" fill="#38bdf8"/>
+    <text x="18" y="34" fill="#7dd3fc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">VOL. 02</text>
+    <text x="18" y="72" fill="#fafafa" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="800">CSS</text>
+    <text x="18" y="92" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="11">Beginners</text>
+  </g>
+  <g transform="translate(300,64) rotate(4)">
+    <rect width="128" height="224" rx="6" fill="#101521" stroke="#3f3f46"/>
+    <rect width="6" height="224" rx="3" fill="#60a5fa"/>
+    <text x="18" y="34" fill="#93c5fd" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">VOL. 04</text>
+    <text x="18" y="72" fill="#fafafa" font-family="Inter,system-ui,sans-serif" font-size="20" font-weight="800">TypeScript</text>
+    <text x="18" y="92" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="11">Beginners</text>
+  </g>
+  <g transform="translate(376,74) rotate(8)">
+    <rect width="128" height="224" rx="6" fill="#0f1814" stroke="#3f3f46"/>
+    <rect width="6" height="224" rx="3" fill="#34d399"/>
+    <text x="18" y="34" fill="#6ee7b7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">VOL. 05</text>
+    <text x="18" y="72" fill="#fafafa" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="800">Node.js</text>
+    <text x="18" y="92" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="11">Beginners</text>
+  </g>
+  <!-- Center hero book (JS) -->
+  <g transform="translate(208,46)">
+    <rect width="144" height="248" rx="7" fill="#171610" stroke="#52525b" stroke-width="1.2"/>
+    <rect width="8" height="248" rx="3" fill="#facc15"/>
+    <text x="20" y="36" fill="#fef08a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">VOL. 03</text>
+    <text x="20" y="78" fill="#fafafa" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="800">JavaScript</text>
+    <text x="20" y="100" fill="#d4d4d8" font-family="Inter,system-ui,sans-serif" font-size="13">for Beginners</text>
+    <rect x="20" y="138" width="104" height="44" rx="5" fill="#121210" stroke="#27272a"/>
+    <text x="30" y="158" fill="#facc15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">async/await</text>
+    <text x="30" y="173" fill="#a1a1aa" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">ES2024+</text>
+    <text x="20" y="224" fill="#71717a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">236 PP · PDF</text>
+  </g>
+
+  <!-- Bottom label bar -->
+  <rect x="34" y="334" width="492" height="72" rx="10" fill="#111114" stroke="#27272a"/>
+  <text x="56" y="364" fill="#10b981" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" letter-spacing="1.6">COMPLETE 5-BOOK EDITION · 988 PAGES</text>
+  <text x="56" y="388" fill="#fafafa" font-family="Inter,system-ui,sans-serif" font-size="17" font-weight="700">HTML · CSS · JavaScript · TypeScript · Node.js</text>
+  <rect x="424" y="352" width="84" height="36" rx="6" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-opacity="0.45"/>
+  <text x="466" y="374" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">-₦10,000</text>
+</svg>

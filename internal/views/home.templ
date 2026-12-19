@@ -1,0 +1,215 @@
+package views
+
+import (
+	"fmt"
+	"devmanuals/internal/models"
+)
+
+templ HomePage(data HomePageData) {
+	@Layout(
+		"DevManuals — Focused Engineering Manuals in PDF",
+		"Concise, DRM-free PDF programming manuals for HTML, CSS, JavaScript, TypeScript, Node.js, and Python.",
+		"/",
+	) {
+		<!-- Hero -->
+		<section class="relative border-b border-zinc-800/80 overflow-hidden">
+			<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.09),_transparent_55%)] pointer-events-none"></div>
+			<div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 relative">
+				<div class="max-w-3xl">
+					<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono text-emerald-400 mb-6">
+						<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+						Instant DRM-free PDF delivery &middot; Zero subscriptions
+					</div>
+					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-50 leading-[1.06]">
+						Sharp, practical manuals for modern developers.
+					</h1>
+					<p class="mt-6 text-lg sm:text-xl text-zinc-400 leading-relaxed max-w-2xl">
+						Field-tested digital guides for web and Python engineering. Read offline, own the files, and build lasting fundamentals without tutorial fatigue.
+					</p>
+					<div class="mt-8 flex flex-wrap items-center gap-3">
+						<a
+							href="#bundle"
+							class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-colors"
+						>
+							Get the 5-Book Bundle
+							if data.SavingsKobo > 0 {
+								<span class="font-mono text-xs bg-zinc-950/15 px-1.5 py-0.5 rounded">
+									Save { models.FormatNaira(data.SavingsKobo) }
+								</span>
+							}
+						</a>
+						<a
+							href="#catalog"
+							class="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-zinc-700 hover:border-zinc-500 bg-zinc-900/60 text-zinc-100 font-medium text-sm transition-colors"
+						>
+							Browse all 7 manuals
+						</a>
+					</div>
+				</div>
+				<!-- Editorial stats strip -->
+				<div class="mt-14 pt-8 border-t border-zinc-800/80 grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm">
+					<div>
+						<div class="font-mono text-2xl font-semibold text-zinc-50">7</div>
+						<div class="text-zinc-500 mt-0.5">Individual PDF manuals</div>
+					</div>
+					<div>
+						<div class="font-mono text-2xl font-semibold text-zinc-50">1,450+</div>
+						<div class="text-zinc-500 mt-0.5">Concise editorial pages</div>
+					</div>
+					<div>
+						<div class="font-mono text-2xl font-semibold text-emerald-400">₦10,000</div>
+						<div class="text-zinc-500 mt-0.5">Saved with the Web bundle</div>
+					</div>
+					<div>
+						<div class="font-mono text-2xl font-semibold text-zinc-50">Instant</div>
+						<div class="text-zinc-500 mt-0.5">Paystack checkout &amp; links</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		<!-- Highlighted 5-Book Bundle -->
+		if data.Bundle != nil {
+			<section id="bundle" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 scroll-mt-20">
+				<div class="relative rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-zinc-900 via-zinc-900/95 to-emerald-950/30 overflow-hidden shadow-2xl shadow-black/40">
+					<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-6 sm:p-10 items-center">
+						<div class="lg:col-span-5">
+							<div class="rounded-xl overflow-hidden border border-zinc-800/90 bg-zinc-950">
+								<img
+									src={ coverImagePath(data.Bundle.Slug) }
+									alt="Complete 5-Book Web & JavaScript Bundle"
+									class="w-full h-auto block"
+								/>
+							</div>
+						</div>
+						<div class="lg:col-span-7">
+							<div class="flex flex-wrap items-center gap-2.5 mb-4">
+								<span class="inline-flex items-center px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-xs font-semibold uppercase tracking-wide">
+									Best Value &middot; 5-Book Bundle
+								</span>
+								<span class="inline-flex items-center px-2.5 py-1 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono text-xs">
+									Save { models.FormatNaira(data.SavingsKobo) }
+								</span>
+							</div>
+							<h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-zinc-50 leading-tight">
+								{ data.Bundle.Title }
+							</h2>
+							<p class="mt-3 text-zinc-300 text-base leading-relaxed">
+								{ data.Bundle.Description }
+							</p>
+							<!-- Included 5 books checklist -->
+							<div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+								for _, b := range data.BundleBooks {
+									<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-950/70 border border-zinc-800/90 text-sm">
+										<span class="flex items-center gap-2 text-zinc-200 truncate">
+											<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+												<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"></path>
+											</svg>
+											<span class="truncate">{ b.Title }</span>
+										</span>
+										<span class="font-mono text-xs text-zinc-500 shrink-0">{ b.PriceNaira() }</span>
+									</div>
+								}
+							</div>
+							<p class="mt-3 text-xs font-mono text-zinc-500">
+								Note: Covers the full Web &amp; JavaScript track (5 PDFs). Python manuals are sold separately below.
+							</p>
+							<div class="mt-7 pt-6 border-t border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+								<div class="flex items-baseline gap-3">
+									<span class="font-mono text-3xl sm:text-4xl font-bold text-zinc-50">
+										{ data.Bundle.PriceNaira() }
+									</span>
+									if data.BundleValue > data.Bundle.PriceKobo {
+										<span class="font-mono text-base text-zinc-500 line-through">
+											{ models.FormatNaira(data.BundleValue) }
+										</span>
+									}
+									<span class="font-mono text-xs text-emerald-400">
+										one-time
+									</span>
+								</div>
+								<a
+									href={ templ.SafeURL("/books/" + data.Bundle.Slug) }
+									class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-colors shadow-lg shadow-emerald-950/50"
+								>
+									Buy 5-Book Bundle
+									<svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+										<path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"></path>
+									</svg>
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+		}
+		<!-- Individual Catalog -->
+		<div id="catalog" class="scroll-mt-20">
+			<!-- Web & JS Track -->
+			<section id="web-track" class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 scroll-mt-20">
+				<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-zinc-800/80 mb-8">
+					<div>
+						<span class="font-mono text-xs uppercase tracking-widest text-emerald-400">Track 01 &middot; Included in Bundle</span>
+						<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50 mt-1">
+							Web &amp; JavaScript Track
+						</h2>
+						<p class="text-sm text-zinc-400 mt-1">
+							Five progressive manuals taking you from semantic HTML all the way to Node.js backend APIs.
+						</p>
+					</div>
+					<span class="font-mono text-xs text-zinc-500">{ fmt.Sprintf("%d manuals", len(data.WebJSBooks)) }</span>
+				</div>
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+					for _, book := range data.WebJSBooks {
+						@BookCard(book)
+					}
+				</div>
+			</section>
+			<!-- Python Track -->
+			<section id="python-track" class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 scroll-mt-20">
+				<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-zinc-800/80 mb-8">
+					<div>
+						<span class="font-mono text-xs uppercase tracking-widest text-amber-400">Track 02 &middot; Standalone Editions</span>
+						<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50 mt-1">
+							Python Track
+						</h2>
+						<p class="text-sm text-zinc-400 mt-1">
+							Practical Python engineering from core scripting and automation to production web applications.
+						</p>
+					</div>
+					<span class="font-mono text-xs text-zinc-500">{ fmt.Sprintf("%d manuals", len(data.PythonBooks)) }</span>
+				</div>
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+					for _, book := range data.PythonBooks {
+						@BookCard(book)
+					}
+				</div>
+			</section>
+		</div>
+		<!-- Trust / Delivery Strip -->
+		<section class="max-w-6xl mx-auto px-4 sm:px-6 pt-20">
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+				<div class="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-6">
+					<div class="font-mono text-xs text-emerald-400 mb-2">01 / SECURE CHECKOUT</div>
+					<h3 class="font-semibold text-zinc-100">Powered by Paystack</h3>
+					<p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+						Pay with card, bank transfer, USSD, or Apple Pay. Prices are verified server-side on every order.
+					</p>
+				</div>
+				<div class="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-6">
+					<div class="font-mono text-xs text-emerald-400 mb-2">02 / INSTANT DELIVERY</div>
+					<h3 class="font-semibold text-zinc-100">Direct PDF Downloads</h3>
+					<p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+						Receive signed, private download links immediately on screen and in your inbox right after confirmation.
+					</p>
+				</div>
+				<div class="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-6">
+					<div class="font-mono text-xs text-emerald-400 mb-2">03 / SELF-SERVICE RECOVERY</div>
+					<h3 class="font-semibold text-zinc-100">Re-issue Expired Links</h3>
+					<p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+						Lost your email or switched laptops? Request fresh download links anytime with your reference code.
+					</p>
+				</div>
+			</div>
+		</section>
+	}
+}

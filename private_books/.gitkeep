@@ -1,0 +1,11 @@
+# Place your raw book PDF files in this directory.
+# Expected filenames match products.file_path in the database:
+#   html-beginners.pdf
+#   css-beginners.pdf
+#   javascript-beginners.pdf
+#   typescript-beginners.pdf
+#   nodejs-beginners.pdf
+#   python-general.pdf
+#   python-web-dev.pdf
+#
+# All PDF files in this folder are gitignored.

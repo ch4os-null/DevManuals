@@ -1,0 +1,36 @@
+# DevManuals — Caddy Reverse Proxy Configuration (Linux VPS)
+# Replace manuals.yourdomain.com with your real domain.
+# Caddy automatically provisions and renews Let's Encrypt TLS certificates.
+
+manuals.yourdomain.com {
+	encode zstd gzip
+
+	# Security headers (complements app-level headers)
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Block accidental access to dotfiles, database files, or private_books
+	@forbidden path_regexp forbidden "(^/private_books/|\.(db|db-wal|db-shm)$|(^|/)\.env)"
+	respond @forbidden 404
+
+	# Reverse proxy to the native Go binary
+	reverse_proxy 127.0.0.1:8080 {
+		health_uri /health
+		health_interval 15s
+		health_timeout 5s
+	}
+
+	# Structured access logs
+	log {
+		output file /var/log/caddy/devmanuals.access.log {
+			roll_size 25MiB
+			roll_keep 5
+		}
+		format json
+	}
+}

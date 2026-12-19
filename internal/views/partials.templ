@@ -1,0 +1,220 @@
+package views
+
+import (
+	"fmt"
+	"devmanuals/internal/models"
+)
+
+templ CheckoutFeedback(errMsg string) {
+	if errMsg != "" {
+		<div role="alert" class="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200 flex items-start gap-2.5">
+			<svg class="w-4 h-4 text-red-400 mt-0.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+				<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+			</svg>
+			<span>{ errMsg }</span>
+		</div>
+	}
+}
+
+templ BookCard(book models.Product) {
+	{{ meta := models.GetBookMeta(book.Slug) }}
+	<article class="group relative rounded-xl border border-zinc-800/90 bg-zinc-900/50 hover:bg-zinc-900 hover:border-zinc-700 transition-all duration-200 flex flex-col overflow-hidden">
+		<a href={ templ.SafeURL("/books/" + book.Slug) } class="block p-5 pb-0">
+			<div class="relative aspect-[4/5] w-full rounded-lg overflow-hidden border border-zinc-800/80 bg-zinc-950 shadow-inner">
+				<img
+					src={ coverImagePath(book.Slug) }
+					alt={ book.Title + " book cover" }
+					class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+					loading="lazy"
+				/>
+			</div>
+		</a>
+		<div class="p-5 flex-1 flex flex-col">
+			<div class="flex items-center justify-between gap-2 mb-2.5">
+				<span class={ "inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-medium border " + accentBadgeClasses(book.Slug) }>
+					{ meta.Edition }
+				</span>
+				<span class="text-[11px] font-mono text-zinc-500">
+					{ fmt.Sprintf("%d pp · PDF", book.PageCount) }
+				</span>
+			</div>
+			<h3 class="text-lg font-semibold text-zinc-50 tracking-tight leading-snug group-hover:text-emerald-300 transition-colors">
+				<a href={ templ.SafeURL("/books/" + book.Slug) } class="focus:outline-none">
+					<span class="absolute inset-0" aria-hidden="true"></span>
+					{ book.Title }
+				</a>
+			</h3>
+			<p class="text-sm text-zinc-400 mt-2 leading-relaxed flex-1">
+				{ book.Subtitle }
+			</p>
+			<div class="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between">
+				<span class="font-mono text-base font-semibold text-zinc-50">{ book.PriceNaira() }</span>
+				<span class="text-xs font-medium text-emerald-400 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+					View manual
+					<svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+						<path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"></path>
+					</svg>
+				</span>
+			</div>
+		</div>
+	</article>
+}
+
+templ OrderStatusPanel(data SuccessPageData) {
+	if data.NotFound || data.Order == nil {
+		<div id="order-status-panel" class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 text-center">
+			<div class="w-12 h-12 mx-auto rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400 mb-4">
+				<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+					<circle cx="12" cy="12" r="9"></circle>
+					<path d="M12 8v4m0 4h.01" stroke-linecap="round"></path>
+				</svg>
+			</div>
+			<h2 class="text-xl font-semibold text-zinc-50">Order not found</h2>
+			<p class="text-sm text-zinc-400 mt-2 max-w-md mx-auto">
+				We could not locate an order matching reference
+				if data.Reference != "" {
+					<span class="font-mono text-zinc-200">{ data.Reference }</span>.
+				} else {
+					<span>that link.</span>
+				}
+				If you already completed payment, wait a moment or check your email.
+			</p>
+			<div class="mt-6 flex flex-wrap justify-center gap-3">
+				<a href="/" class="inline-flex items-center px-4 py-2 rounded-lg bg-zinc-100 text-zinc-950 font-semibold text-sm hover:bg-white transition-colors">
+					Back to bookstore
+				</a>
+				<a href="/resend-link" class="inline-flex items-center px-4 py-2 rounded-lg border border-zinc-700 text-zinc-200 text-sm hover:bg-zinc-800 transition-colors">
+					Resend download link
+				</a>
+			</div>
+		</div>
+	} else if data.Order.Status == models.OrderStatusPaid {
+		<div id="order-status-panel" class="space-y-6">
+			<div class="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-8">
+				<div class="flex items-start gap-4">
+					<div class="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+						<svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+						</svg>
+					</div>
+					<div class="min-w-0 flex-1">
+						<span class="font-mono text-xs uppercase tracking-widest text-emerald-400">Payment verified</span>
+						<h2 class="text-2xl font-bold text-zinc-50 mt-1">Your manuals are ready</h2>
+						<p class="text-sm text-zinc-300 mt-1.5">
+							Thank you, <span class="text-zinc-50 font-medium">{ data.Order.BuyerName }</span>.
+							A copy of these download links has also been sent to <span class="font-mono text-zinc-100">{ data.Order.BuyerEmail }</span>.
+						</p>
+					</div>
+				</div>
+				<div class="mt-6 pt-5 border-t border-emerald-500/20 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+					<div>
+						<div class="text-xs font-mono text-zinc-500 uppercase">Item</div>
+						<div class="text-zinc-100 font-medium mt-0.5">{ data.ProductTitle }</div>
+					</div>
+					<div>
+						<div class="text-xs font-mono text-zinc-500 uppercase">Reference</div>
+						<div class="font-mono text-zinc-200 mt-0.5 break-all">{ data.Order.PaystackReference }</div>
+					</div>
+					<div>
+						<div class="text-xs font-mono text-zinc-500 uppercase">Amount Paid</div>
+						<div class="font-mono text-emerald-300 font-semibold mt-0.5">{ data.Order.AmountNaira() }</div>
+					</div>
+				</div>
+			</div>
+			<div class="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+				<div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+					<h3 class="font-semibold text-zinc-100">Instant PDF Downloads</h3>
+					<span class="font-mono text-xs text-zinc-500">{ fmt.Sprintf("%d file(s)", len(data.Links)) }</span>
+				</div>
+				if len(data.Links) == 0 {
+					<div class="p-6 text-sm text-zinc-400">
+						Your download tokens are being finalized. Please refresh in a few seconds or use the
+						<a href="/resend-link" class="text-emerald-400 underline underline-offset-4">Resend Link</a> page.
+					</div>
+				} else {
+					<ul class="divide-y divide-zinc-800/80">
+						for _, link := range data.Links {
+							<li class="p-5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-zinc-900 transition-colors">
+								<div class="min-w-0">
+									<div class="font-semibold text-zinc-50 text-base">{ link.ProductTitle }</div>
+									<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-400 mt-1">
+										<span>{ fmt.Sprintf("%d pages", link.PageCount) }</span>
+										<span class="text-zinc-700">&middot;</span>
+										<span>{ fmt.Sprintf("%d of %d downloads left", link.RemainingDownloads(), link.MaxDownloads) }</span>
+										<span class="text-zinc-700">&middot;</span>
+										<span>Expires { formatExpiry(link.ExpiresAt) }</span>
+									</div>
+								</div>
+								if link.RemainingDownloads() > 0 && !link.IsExpired() {
+									<a
+										href={ templ.SafeURL("/downloads/" + link.Token) }
+										class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-colors shrink-0"
+									>
+										<svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+											<path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path>
+											<path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path>
+										</svg>
+										Download PDF
+									</a>
+								} else {
+									<span class="inline-flex items-center px-3 py-2 rounded-lg bg-zinc-800 text-zinc-400 text-xs font-mono">
+										Link expired
+									</span>
+								}
+							</li>
+						}
+					</ul>
+				}
+			</div>
+			<div class="text-center text-xs text-zinc-500">
+				Keep reference <span class="font-mono text-zinc-300">{ data.Order.PaystackReference }</span> saved. Need a fresh link later?
+				<a href="/resend-link" class="text-emerald-400 hover:underline underline-offset-4">Request a resend</a>.
+			</div>
+		</div>
+	} else if data.Order.Status == models.OrderStatusFailed {
+		<div id="order-status-panel" class="rounded-xl border border-red-500/30 bg-red-500/5 p-8 text-center">
+			<h2 class="text-xl font-bold text-zinc-50">Payment was not completed</h2>
+			<p class="text-sm text-zinc-400 mt-2 max-w-md mx-auto">
+				Order <span class="font-mono text-zinc-200">{ data.Order.PaystackReference }</span> is marked as failed. You have not been charged.
+			</p>
+			<div class="mt-6">
+				<a href="/" class="inline-flex items-center px-4 py-2.5 rounded-lg bg-zinc-100 text-zinc-950 font-semibold text-sm hover:bg-white transition-colors">
+					Return to bookstore
+				</a>
+			</div>
+		</div>
+	} else {
+		<div
+			id="order-status-panel"
+			hx-get={ "/order/status?reference=" + data.Order.PaystackReference }
+			hx-trigger="every 2s"
+			hx-swap="outerHTML"
+			class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 sm:p-10 text-center"
+		>
+			<div class="w-12 h-12 mx-auto rounded-full border-2 border-emerald-500/20 border-t-emerald-400 animate-spin mb-5"></div>
+			<span class="font-mono text-xs uppercase tracking-widest text-amber-400">Awaiting confirmation</span>
+			<h2 class="text-2xl font-bold text-zinc-50 mt-2">Confirming your Paystack payment&hellip;</h2>
+			<p class="text-sm text-zinc-400 mt-2 max-w-md mx-auto leading-relaxed">
+				We are verifying webhook confirmation for
+				<span class="font-mono text-zinc-200">{ data.Order.PaystackReference }</span>.
+				This page updates automatically every 2 seconds — your download buttons will appear here the moment payment clears.
+			</p>
+			<div class="mt-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-400">
+				<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+				{ data.ProductTitle } &middot; { data.Order.AmountNaira() }
+			</div>
+		</div>
+	}
+}
+
+templ ResendFeedback(data ResendPageData) {
+	if data.ErrorMsg != "" {
+		<div role="alert" class="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+			{ data.ErrorMsg }
+		</div>
+	} else if data.Submitted {
+		<div role="status" class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3.5 text-sm text-emerald-100 leading-relaxed">
+			{ data.Message }
+		</div>
+	}
+}
