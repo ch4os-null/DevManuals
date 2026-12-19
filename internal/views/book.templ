@@ -11,71 +11,86 @@ templ BookPage(data BookPageData) {
 		data.Product.Subtitle,
 		"/books/"+data.Product.Slug,
 	) {
-		<div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-8">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20">
 			<!-- Breadcrumb -->
-			<nav class="flex items-center gap-2 text-xs font-mono text-zinc-500 mb-8" aria-label="Breadcrumb">
-				<a href="/" class="hover:text-zinc-200 transition-colors">DevManuals</a>
+			<nav class="flex items-center gap-2 text-xs font-mono text-[#64748B] mb-8" aria-label="Breadcrumb">
+				<a href="/" class="hover:text-[#0F172A] transition-colors">DevManuals</a>
 				<span>/</span>
-				<span class="text-zinc-400">{ data.Meta.TrackLabel }</span>
+				<a href="/#catalog" class="hover:text-[#0F172A] transition-colors">{ data.Meta.TrackLabel }</a>
 				<span>/</span>
-				<span class="text-zinc-200 truncate">{ data.Product.Title }</span>
+				<span class="text-[#0F172A] font-medium truncate">{ data.Product.Title }</span>
 			</nav>
 			<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 				<!-- Left Column: Cover + Editorial Details -->
-				<div class="lg:col-span-7 space-y-10">
-					<div class="flex flex-col sm:flex-row gap-7 items-start">
-						<div class="w-48 sm:w-56 shrink-0 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 shadow-2xl shadow-black/50">
-							<img
-								src={ coverImagePath(data.Product.Slug) }
-								alt={ data.Product.Title + " cover" }
-								class="w-full h-auto block"
-							/>
-						</div>
-						<div class="min-w-0">
-							<div class="flex flex-wrap items-center gap-2 mb-3">
-								<span class={ "inline-flex items-center px-2.5 py-0.5 rounded text-xs font-mono font-medium border " + accentBadgeClasses(data.Product.Slug) }>
-									{ data.Meta.Badge }
+				<div class="lg:col-span-7 space-y-8">
+					<div class="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+						<div class="grid grid-cols-1 sm:grid-cols-12">
+							<!-- Pastel Stage with tilted dark hardcover -->
+							<div class={ "sm:col-span-5 relative min-h-[280px] flex items-center justify-center p-8 border-b sm:border-b-0 sm:border-r border-[#E2E8F0] " + cardStageBg(data.Product.Slug) }>
+								<div class="absolute inset-0 bg-grid-pattern pointer-events-none"></div>
+								if data.Product.IsBundle && data.SavingsKobo > 0 {
+									<span class="absolute top-3.5 left-3.5 z-10 inline-flex items-center px-2.5 py-1 rounded-full bg-[#7EE7C6] text-[#0D1B2A] font-mono text-[10px] font-semibold">
+										SAVE { models.FormatNaira(data.SavingsKobo) }
+									</span>
+								}
+								<div class="relative w-40 rounded-[8px] overflow-hidden book-shadow -rotate-2">
+									<img
+										src={ coverImagePath(data.Product.Slug) }
+										alt={ data.Product.Title + " cover" }
+										class="w-full h-auto block"
+									/>
+								</div>
+								<span class="absolute bottom-3 right-3.5 font-mono text-[10px] text-[#0F172A]/60">
+									{ cardEditionCode(data.Product.Slug) }
 								</span>
-								<span class="text-xs font-mono text-zinc-500">{ data.Meta.Edition }</span>
 							</div>
-							<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-50 leading-tight">
-								{ data.Product.Title }
-							</h1>
-							<p class="mt-3 text-base sm:text-lg text-zinc-300 leading-relaxed">
-								{ data.Product.Subtitle }
-							</p>
-							<div class="mt-5 flex flex-wrap gap-4 text-xs font-mono text-zinc-400 pt-4 border-t border-zinc-800/80">
-								<span>{ fmt.Sprintf("%d pages", data.Product.PageCount) }</span>
-								<span class="text-zinc-700">&middot;</span>
-								<span>DRM-free PDF</span>
-								<span class="text-zinc-700">&middot;</span>
-								<span>{ data.Meta.Level }</span>
+							<!-- Summary Column -->
+							<div class="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+								<div class="flex flex-wrap items-center gap-2 mb-3">
+									<span class={ "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border " + accentBadgeClasses(data.Product.Slug) }>
+										{ data.Meta.Badge }
+									</span>
+									<span class="text-xs font-mono text-[#64748B]">{ cardMetaLabel(data.Product.Slug) }</span>
+								</div>
+								<h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-tight">
+									{ data.Product.Title }
+								</h1>
+								<p class="mt-3 text-base text-[#64748B] leading-relaxed">
+									{ data.Product.Subtitle }
+								</p>
+								<div class="mt-6 pt-4 border-t border-[#E2E8F0] flex flex-wrap gap-3 text-xs font-mono text-[#64748B]">
+									<span>{ fmt.Sprintf("%d pages", data.Product.PageCount) }</span>
+									<span class="text-slate-300">&middot;</span>
+									<span>DRM-free PDF</span>
+									<span class="text-slate-300">&middot;</span>
+									<span>{ data.Meta.Level }</span>
+								</div>
 							</div>
 						</div>
 					</div>
 					<!-- Description -->
-					<section class="border-t border-zinc-800/80 pt-8">
-						<h2 class="text-sm font-mono uppercase tracking-widest text-zinc-400 mb-3">About this edition</h2>
-						<p class="text-zinc-300 leading-relaxed text-base">
+					<section class="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+						<h2 class="text-xs font-mono uppercase tracking-[0.14em] text-[#64748B] mb-3">{ "// About this edition" }</h2>
+						<p class="text-[#0F172A]/85 leading-relaxed text-base">
 							{ data.Product.Description }
 						</p>
 					</section>
 					<!-- Included books (for bundle) -->
 					if data.Product.IsBundle && len(data.BundleBooks) > 0 {
-						<section class="border-t border-zinc-800/80 pt-8">
-							<h2 class="text-sm font-mono uppercase tracking-widest text-zinc-400 mb-4">Included in this 5-book bundle</h2>
-							<ul class="space-y-3">
+						<section class="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+							<h2 class="text-xs font-mono uppercase tracking-[0.14em] text-[#64748B] mb-4">{ "// Included in this 5-book bundle" }</h2>
+							<ul class="divide-y divide-[#E2E8F0]">
 								for _, b := range data.BundleBooks {
-									<li class="flex items-center justify-between gap-4 p-4 rounded-xl border border-zinc-800 bg-zinc-900/50">
+									<li class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
 										<div>
-											<a href={ templ.SafeURL("/books/" + b.Slug) } class="font-semibold text-zinc-100 hover:text-emerald-300 transition-colors">
+											<a href={ templ.SafeURL("/books/" + b.Slug) } class="font-bold text-[#0F172A] hover:underline underline-offset-4">
 												{ b.Title }
 											</a>
-											<p class="text-xs text-zinc-400 mt-0.5">{ b.Subtitle }</p>
+											<p class="text-xs text-[#64748B] mt-0.5">{ b.Subtitle }</p>
 										</div>
 										<div class="text-right shrink-0">
-											<div class="font-mono text-xs text-zinc-500 line-through">{ b.PriceNaira() }</div>
-											<div class="font-mono text-[11px] text-emerald-400">{ fmt.Sprintf("%d pp", b.PageCount) }</div>
+											<div class="font-mono text-xs text-[#64748B] line-through">{ b.PriceNaira() }</div>
+											<div class="font-mono text-[11px] text-emerald-700 font-medium">{ fmt.Sprintf("%d pp", b.PageCount) }</div>
 										</div>
 									</li>
 								}
@@ -84,14 +99,16 @@ templ BookPage(data BookPageData) {
 					}
 					<!-- What you'll learn -->
 					if len(data.Meta.Highlights) > 0 {
-						<section class="border-t border-zinc-800/80 pt-8">
-							<h2 class="text-sm font-mono uppercase tracking-widest text-zinc-400 mb-4">What you&rsquo;ll learn</h2>
+						<section class="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+							<h2 class="text-xs font-mono uppercase tracking-[0.14em] text-[#64748B] mb-4">{ "// What you'll learn" }</h2>
 							<ul class="space-y-3">
 								for _, item := range data.Meta.Highlights {
-									<li class="flex items-start gap-3 text-zinc-300 text-sm sm:text-base leading-relaxed">
-										<svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-											<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"></path>
-										</svg>
+									<li class="flex items-start gap-3 text-[#0F172A]/85 text-sm sm:text-base leading-relaxed">
+										<span class="w-5 h-5 rounded-full bg-[#7EE7C6]/35 text-[#0D1B2A] flex items-center justify-center shrink-0 mt-0.5">
+											<svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+												<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"></path>
+											</svg>
+										</span>
 										<span>{ item }</span>
 									</li>
 								}
@@ -100,11 +117,13 @@ templ BookPage(data BookPageData) {
 					}
 					<!-- Chapters preview -->
 					if len(data.Meta.Chapters) > 0 {
-						<section class="border-t border-zinc-800/80 pt-8">
-							<h2 class="text-sm font-mono uppercase tracking-widest text-zinc-400 mb-4">Contents overview</h2>
-							<div class="rounded-xl border border-zinc-800/90 bg-zinc-900/40 divide-y divide-zinc-800/70">
+						<section class="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+							<div class="px-6 sm:px-8 py-4 border-b border-[#E2E8F0]">
+								<h2 class="text-xs font-mono uppercase tracking-[0.14em] text-[#64748B]">{ "// Contents overview" }</h2>
+							</div>
+							<div class="divide-y divide-[#E2E8F0]">
 								for _, ch := range data.Meta.Chapters {
-									<div class="px-4 py-3 font-mono text-sm text-zinc-300">{ ch }</div>
+									<div class="px-6 sm:px-8 py-3.5 font-mono text-sm text-[#0F172A]">{ ch }</div>
 								}
 							</div>
 						</section>
@@ -112,108 +131,112 @@ templ BookPage(data BookPageData) {
 				</div>
 				<!-- Right Column: Sticky Direct Checkout Card -->
 				<aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-					<div class="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-6 sm:p-7 shadow-2xl shadow-black/40">
-						<div class="flex items-baseline justify-between gap-4 pb-5 border-b border-zinc-800">
+					<div class="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden shadow-sm">
+						<div class="bg-[#0D1B2A] px-6 sm:px-7 py-5 text-white flex items-baseline justify-between gap-4">
 							<div>
-								<div class="text-xs font-mono uppercase tracking-wider text-zinc-500">One-time purchase</div>
-								<div class="font-mono text-3xl sm:text-4xl font-bold text-zinc-50 mt-1">
+								<div class="text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400">One-time purchase</div>
+								<div class="font-sans text-3xl sm:text-4xl font-extrabold text-white mt-1 tracking-tight">
 									{ data.Product.PriceNaira() }
 								</div>
 							</div>
 							if data.Product.IsBundle && data.SavingsKobo > 0 {
-								<span class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-xs font-semibold">
-									Save { models.FormatNaira(data.SavingsKobo) }
+								<span class="px-2.5 py-1 rounded-full bg-[#7EE7C6] text-[#0D1B2A] font-mono text-[11px] font-bold">
+									SAVE { models.FormatNaira(data.SavingsKobo) }
 								</span>
 							} else {
-								<span class="font-mono text-xs text-zinc-400">PDF Manual</span>
+								<span class="font-mono text-xs text-[#7EE7C6]">PDF Manual</span>
 							}
 						</div>
-						<form
-							hx-post="/checkout/initialize"
-							hx-target="#checkout-error"
-							hx-swap="innerHTML"
-							hx-disabled-elt="button[type='submit']"
-							class="mt-6 space-y-4"
-						>
-							<input type="hidden" name="product_slug" value={ data.Product.Slug }/>
-							<div>
-								<label for="buyer_name" class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
-									Full name
-								</label>
-								<input
-									id="buyer_name"
-									name="buyer_name"
-									type="text"
-									required
-									autocomplete="name"
-									placeholder="Ada Lovelace"
-									class="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
-								/>
-							</div>
-							<div>
-								<label for="buyer_email" class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
-									Email address
-								</label>
-								<input
-									id="buyer_email"
-									name="buyer_email"
-									type="email"
-									required
-									autocomplete="email"
-									placeholder="ada@example.com"
-									class="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
-								/>
-								<p class="text-[11px] text-zinc-500 mt-1.5">
-									Your receipt and download links will be sent to this email.
-								</p>
-							</div>
-							<div id="checkout-error"></div>
-							<button
-								type="submit"
-								class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-wait text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
+						<div class="p-6 sm:p-7">
+							<form
+								hx-post="/checkout/initialize"
+								hx-target="#checkout-error"
+								hx-swap="innerHTML"
+								hx-disabled-elt="button[type='submit']"
+								class="space-y-4"
 							>
-								<span>Buy Now &mdash; { data.Product.PriceNaira() }</span>
-								<svg class="w-4 h-4 htmx-hide" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"></path>
-								</svg>
-								<span class="htmx-indicator text-xs font-mono">Redirecting&hellip;</span>
-							</button>
-						</form>
-						<ul class="mt-6 pt-5 border-t border-zinc-800 space-y-2 text-xs text-zinc-400">
-							<li class="flex items-center gap-2">
-								<svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"></path>
-								</svg>
-								Secure Paystack checkout &middot; Server-verified pricing
-							</li>
-							<li class="flex items-center gap-2">
-								<svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"></path>
-								</svg>
-								Instant download tokens (valid 48h, up to 5 downloads)
-							</li>
-							<li class="flex items-center gap-2">
-								<svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"></path>
-								</svg>
-								Free self-service link recovery whenever needed
-							</li>
-						</ul>
+								<input type="hidden" name="product_slug" value={ data.Product.Slug }/>
+								<div>
+									<label for="buyer_name" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">
+										Full name
+									</label>
+									<input
+										id="buyer_name"
+										name="buyer_name"
+										type="text"
+										required
+										autocomplete="name"
+										placeholder="Ada Lovelace"
+										class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+									/>
+								</div>
+								<div>
+									<label for="buyer_email" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">
+										Email address
+									</label>
+									<input
+										id="buyer_email"
+										name="buyer_email"
+										type="email"
+										required
+										autocomplete="email"
+										placeholder="ada@example.com"
+										class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+									/>
+									<p class="text-[11px] text-[#64748B] mt-1.5">
+										Your receipt and download links will be sent to this email.
+									</p>
+								</div>
+								<div id="checkout-error"></div>
+								<button
+									type="submit"
+									class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] disabled:opacity-60 disabled:cursor-wait text-[#0D1B2A] font-bold text-sm transition-colors cursor-pointer"
+								>
+									<span>Buy Now &mdash; { data.Product.PriceNaira() }</span>
+									<svg class="w-4 h-4 htmx-hide" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+										<path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"></path>
+									</svg>
+									<span class="htmx-indicator text-xs font-mono">Redirecting&hellip;</span>
+								</button>
+							</form>
+							<ul class="mt-6 pt-5 border-t border-[#E2E8F0] space-y-2.5 text-xs text-[#64748B]">
+								<li class="flex items-center gap-2">
+									<svg class="w-4 h-4 text-[#0D1B2A] shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+										<path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"></path>
+									</svg>
+									Secure Paystack checkout &middot; Server-verified pricing
+								</li>
+								<li class="flex items-center gap-2">
+									<svg class="w-4 h-4 text-[#0D1B2A] shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+										<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"></path>
+									</svg>
+									Instant download tokens (valid 48h, up to 5 downloads)
+								</li>
+								<li class="flex items-center gap-2">
+									<svg class="w-4 h-4 text-[#0D1B2A] shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+										<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"></path>
+									</svg>
+									Free self-service link recovery whenever needed
+								</li>
+							</ul>
+						</div>
 					</div>
 					<!-- Bundle upsell card for individual Web & JS books -->
 					if !data.Product.IsBundle && isWebJSBook(data.Product.Slug) && data.BundleRef != nil {
 						<a
 							href={ templ.SafeURL("/books/" + data.BundleRef.Slug) }
-							class="block rounded-xl border border-emerald-500/25 bg-emerald-500/5 hover:bg-emerald-500/10 p-5 transition-colors"
+							class="block rounded-2xl border border-[#7EE7C6] bg-[#DCEEE7]/55 hover:bg-[#DCEEE7]/85 p-5 transition-colors"
 						>
 							<div class="flex items-center justify-between gap-3">
-								<span class="font-mono text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Better Value</span>
-								<span class="font-mono text-xs text-emerald-400">Save { models.FormatNaira(data.SavingsKobo) }</span>
+								<span class="font-mono text-[11px] uppercase tracking-wider text-[#0D1B2A] font-semibold">Better Value</span>
+								<span class="px-2 py-0.5 rounded-full bg-[#7EE7C6] font-mono text-[10px] font-bold text-[#0D1B2A]">
+									SAVE { models.FormatNaira(data.SavingsKobo) }
+								</span>
 							</div>
-							<div class="font-semibold text-zinc-100 mt-1.5">
+							<div class="font-bold text-[#0F172A] mt-2">
 								Get this + 4 more Web &amp; JS books for { data.BundleRef.PriceNaira() }
 							</div>
-							<div class="text-xs text-zinc-400 mt-1">
+							<div class="text-xs text-[#64748B] mt-1">
 								Includes HTML, CSS, JavaScript, TypeScript &amp; Node.js.
 							</div>
 						</a>

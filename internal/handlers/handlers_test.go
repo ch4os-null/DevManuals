@@ -479,10 +479,41 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 	if homeRec.Code != http.StatusOK {
 		t.Fatalf("home expected 200, got %d", homeRec.Code)
 	}
-	for _, want := range []string{"DevManuals", "Complete 5-Book Web", "₦10,000", "Web &amp; JavaScript Track", "Python Track"} {
-		if !strings.Contains(homeRec.Body.String(), want) {
+	homeBody := homeRec.Body.String()
+	for _, want := range []string{"Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
+		if !strings.Contains(homeBody, want) {
 			t.Fatalf("home page missing %q", want)
 		}
+	}
+
+	// HTMX Category filter (Python only -> 2 books, no bundle)
+	filterReq := httptest.NewRequest(http.MethodGet, "/?category=python&sort=featured", nil)
+	filterReq.Header.Set("HX-Request", "true")
+	filterReq.Header.Set("HX-Target", "catalog-content")
+	filterRec := httptest.NewRecorder()
+	mux.ServeHTTP(filterRec, filterReq)
+	if filterRec.Code != http.StatusOK {
+		t.Fatalf("filter expected 200, got %d", filterRec.Code)
+	}
+	filterBody := filterRec.Body.String()
+	if !strings.Contains(filterBody, "General Python for Programming") || !strings.Contains(filterBody, "Python for Web Development") {
+		t.Fatalf("python filter missing expected python books")
+	}
+	if strings.Contains(filterBody, "HTML for Beginners") || strings.Contains(filterBody, "Complete 5-Book Web") {
+		t.Fatalf("python filter should exclude non-python books and bundle")
+	}
+
+	// Sort: price_asc puts ₦5,000 HTML before ₦22,500 Bundle
+	sortReq := httptest.NewRequest(http.MethodGet, "/?category=all&sort=price_asc", nil)
+	sortReq.Header.Set("HX-Request", "true")
+	sortReq.Header.Set("HX-Target", "catalog-content")
+	sortRec := httptest.NewRecorder()
+	mux.ServeHTTP(sortRec, sortReq)
+	sortBody := sortRec.Body.String()
+	htmlIdx := strings.Index(sortBody, "HTML for Beginners")
+	bundleIdx := strings.Index(sortBody, "Complete 5-Book Web")
+	if htmlIdx < 0 || bundleIdx < 0 || htmlIdx > bundleIdx {
+		t.Fatalf("price_asc sort should place HTML (₦5,000) before bundle (₦22,500)")
 	}
 
 	// Book detail

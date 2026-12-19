@@ -9,11 +9,6 @@ package views
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import (
-	"devmanuals/internal/models"
-	"fmt"
-)
-
 func HomePage(data HomePageData) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -43,231 +38,72 @@ func HomePage(data HomePageData) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!-- Hero --> <section class=\"relative border-b border-zinc-800/80 overflow-hidden\"><div class=\"absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.09),_transparent_55%)] pointer-events-none\"></div><div class=\"max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 relative\"><div class=\"max-w-3xl\"><div class=\"inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono text-emerald-400 mb-6\"><span class=\"w-1.5 h-1.5 rounded-full bg-emerald-400\"></span> Instant DRM-free PDF delivery &middot; Zero subscriptions</div><h1 class=\"text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-50 leading-[1.06]\">Sharp, practical manuals for modern developers.</h1><p class=\"mt-6 text-lg sm:text-xl text-zinc-400 leading-relaxed max-w-2xl\">Field-tested digital guides for web and Python engineering. Read offline, own the files, and build lasting fundamentals without tutorial fatigue.</p><div class=\"mt-8 flex flex-wrap items-center gap-3\"><a href=\"#bundle\" class=\"inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-colors\">Get the 5-Book Bundle ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!-- Dark Navy Hero Section --> <section class=\"relative bg-[#0D1B2A] text-white overflow-hidden\"><div class=\"absolute inset-0 hero-grid pointer-events-none\"></div><div class=\"absolute inset-0 hero-glow pointer-events-none\"></div><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 relative\"><div class=\"grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center\"><!-- Left Column: Editorial Headline --><div class=\"lg:col-span-6\"><div class=\"font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#7EE7C6]\">&mdash; THE DEVELOPER&rsquo;S BOOKSHELF</div><h1 class=\"mt-5 text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-[-0.035em] leading-[1.02]\"><span class=\"block text-white\">Read better.</span> <span class=\"block text-[#7EE7C6]\">Build better.</span></h1><p class=\"mt-6 text-lg text-slate-300 leading-relaxed max-w-xl\">Practical programming books for curious developers. Learn a new language, sharpen your skills, and write code you&rsquo;re proud of.</p><div class=\"mt-9 flex flex-wrap items-center gap-4\"><a href=\"#catalog\" class=\"inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors shadow-lg shadow-black/25\"><span>Explore the catalog</span> <svg class=\"w-4 h-4\" viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z\" clip-rule=\"evenodd\"></path></svg></a> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if data.SavingsKobo > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<span class=\"font-mono text-xs bg-zinc-950/15 px-1.5 py-0.5 rounded\">Save ")
+			if data.Bundle != nil && data.SavingsKobo > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<a href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var3 string
-				templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(models.FormatNaira(data.SavingsKobo))
+				templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/books/" + data.Bundle.Slug)).ResolveURL(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 37, Col: 52}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 39, Col: 59}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</span>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</a> <a href=\"#catalog\" class=\"inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-zinc-700 hover:border-zinc-500 bg-zinc-900/60 text-zinc-100 font-medium text-sm transition-colors\">Browse all 7 manuals</a></div></div><!-- Editorial stats strip --><div class=\"mt-14 pt-8 border-t border-zinc-800/80 grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm\"><div><div class=\"font-mono text-2xl font-semibold text-zinc-50\">7</div><div class=\"text-zinc-500 mt-0.5\">Individual PDF manuals</div></div><div><div class=\"font-mono text-2xl font-semibold text-zinc-50\">1,450+</div><div class=\"text-zinc-500 mt-0.5\">Concise editorial pages</div></div><div><div class=\"font-mono text-2xl font-semibold text-emerald-400\">₦10,000</div><div class=\"text-zinc-500 mt-0.5\">Saved with the Web bundle</div></div><div><div class=\"font-mono text-2xl font-semibold text-zinc-50\">Instant</div><div class=\"text-zinc-500 mt-0.5\">Paystack checkout &amp; links</div></div></div></div></section><!-- Highlighted 5-Book Bundle --> ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if data.Bundle != nil {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<section id=\"bundle\" class=\"max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 scroll-mt-20\"><div class=\"relative rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-zinc-900 via-zinc-900/95 to-emerald-950/30 overflow-hidden shadow-2xl shadow-black/40\"><div class=\"grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-6 sm:p-10 items-center\"><div class=\"lg:col-span-5\"><div class=\"rounded-xl overflow-hidden border border-zinc-800/90 bg-zinc-950\"><img src=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" class=\"inline-flex items-center gap-2 px-4 py-3.5 rounded-lg text-sm font-medium text-slate-200 hover:text-white border border-white/15 hover:border-white/30 transition-colors\"><span>5-Book Bundle</span> <span class=\"font-mono text-xs text-[#7EE7C6]\">&middot; ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var4 string
-				templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(coverImagePath(data.Bundle.Slug)).ResolveURL(ctx)
+				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(data.Bundle.PriceNaira())
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 78, Col: 47}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 43, Col: 91}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" alt=\"Complete 5-Book Web & JavaScript Bundle\" class=\"w-full h-auto block\"></div></div><div class=\"lg:col-span-7\"><div class=\"flex flex-wrap items-center gap-2.5 mb-4\"><span class=\"inline-flex items-center px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-xs font-semibold uppercase tracking-wide\">Best Value &middot; 5-Book Bundle</span> <span class=\"inline-flex items-center px-2.5 py-1 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono text-xs\">Save ")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var5 string
-				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(models.FormatNaira(data.SavingsKobo))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 90, Col: 52}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</span></div><h2 class=\"text-2xl sm:text-4xl font-bold tracking-tight text-zinc-50 leading-tight\">")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var6 string
-				templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(data.Bundle.Title)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 94, Col: 27}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</h2><p class=\"mt-3 text-zinc-300 text-base leading-relaxed\">")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var7 string
-				templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(data.Bundle.Description)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 97, Col: 33}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</p><!-- Included 5 books checklist --><div class=\"mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5\">")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, b := range data.BundleBooks {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<div class=\"flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-950/70 border border-zinc-800/90 text-sm\"><span class=\"flex items-center gap-2 text-zinc-200 truncate\"><svg class=\"w-4 h-4 text-emerald-400 shrink-0\" viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z\" clip-rule=\"evenodd\"></path></svg> <span class=\"truncate\">")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var8 string
-					templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(b.Title)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 107, Col: 43}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</span></span> <span class=\"font-mono text-xs text-zinc-500 shrink-0\">")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var9 string
-					templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(b.PriceNaira())
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 109, Col: 81}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</span></div>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</div><p class=\"mt-3 text-xs font-mono text-zinc-500\">Note: Covers the full Web &amp; JavaScript track (5 PDFs). Python manuals are sold separately below.</p><div class=\"mt-7 pt-6 border-t border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-5\"><div class=\"flex items-baseline gap-3\"><span class=\"font-mono text-3xl sm:text-4xl font-bold text-zinc-50\">")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var10 string
-				templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(data.Bundle.PriceNaira())
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 119, Col: 36}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</span> ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				if data.BundleValue > data.Bundle.PriceKobo {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<span class=\"font-mono text-base text-zinc-500 line-through\">")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var11 string
-					templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(models.FormatNaira(data.BundleValue))
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 123, Col: 49}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</span> ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<span class=\"font-mono text-xs text-emerald-400\">one-time</span></div><a href=\"")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/books/" + data.Bundle.Slug)).ResolveURL(ctx)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 131, Col: 59}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "\" class=\"inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-colors shadow-lg shadow-emerald-950/50\">Buy 5-Book Bundle <svg class=\"w-4 h-4\" viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z\" clip-rule=\"evenodd\"></path></svg></a></div></div></div></div></section>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</span></a>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, " <!-- Individual Catalog --> <div id=\"catalog\" class=\"scroll-mt-20\"><!-- Web & JS Track --><section id=\"web-track\" class=\"max-w-6xl mx-auto px-4 sm:px-6 pt-20 scroll-mt-20\"><div class=\"flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-zinc-800/80 mb-8\"><div><span class=\"font-mono text-xs uppercase tracking-widest text-emerald-400\">Track 01 &middot; Included in Bundle</span><h2 class=\"text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50 mt-1\">Web &amp; JavaScript Track</h2><p class=\"text-sm text-zinc-400 mt-1\">Five progressive manuals taking you from semantic HTML all the way to Node.js backend APIs.</p></div><span class=\"font-mono text-xs text-zinc-500\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</div></div><!-- Right Column: 3 Fanned 3D Hardcover Books + Blueprint Crosshairs --><div class=\"lg:col-span-6 relative flex items-center justify-center min-h-[340px] sm:min-h-[400px]\"><!-- Subtle + Blueprint Crosshairs --><span class=\"absolute top-6 left-8 font-mono text-sm text-[#7EE7C6]/35 select-none\" aria-hidden=\"true\">+</span> <span class=\"absolute top-12 right-12 font-mono text-sm text-white/25 select-none\" aria-hidden=\"true\">+</span> <span class=\"absolute bottom-14 left-12 font-mono text-sm text-white/20 select-none\" aria-hidden=\"true\">+</span> <span class=\"absolute top-1/2 left-4 font-mono text-xs text-white/20 select-none\" aria-hidden=\"true\">+</span> <span class=\"absolute top-1/3 right-4 font-mono text-xs text-[#7EE7C6]/30 select-none\" aria-hidden=\"true\">+</span><!-- Fanned Stack --><div class=\"relative w-full max-w-[460px] h-[300px] sm:h-[340px] flex items-center justify-center\"><!-- Left: TypeScript --><a href=\"/books/typescript-beginners\" class=\"absolute left-2 sm:left-6 top-10 w-[148px] sm:w-[178px] rounded-[8px] overflow-hidden hero-book-shadow -rotate-12 hover:-rotate-6 hover:-translate-y-2 transition-transform duration-300 z-10\" aria-label=\"TypeScript for Beginners\"><img src=\"/static/images/cover-typescript-beginners.svg\" alt=\"TypeScript for Beginners\" class=\"w-full h-auto block\"></a><!-- Right: Python --><a href=\"/books/python-general\" class=\"absolute right-2 sm:right-6 top-10 w-[148px] sm:w-[178px] rounded-[8px] overflow-hidden hero-book-shadow rotate-12 hover:rotate-6 hover:-translate-y-2 transition-transform duration-300 z-10\" aria-label=\"General Python for Programming\"><img src=\"/static/images/cover-python-general.svg\" alt=\"General Python for Programming\" class=\"w-full h-auto block\"></a><!-- Center Hero: JavaScript --><a href=\"/books/javascript-beginners\" class=\"relative z-20 w-[166px] sm:w-[202px] rounded-[8px] overflow-hidden hero-book-shadow -rotate-1 hover:rotate-0 hover:-translate-y-2 transition-transform duration-300\" aria-label=\"JavaScript for Beginners\"><img src=\"/static/images/cover-javascript-beginners.svg\" alt=\"JavaScript for Beginners\" class=\"w-full h-auto block\"></a></div><!-- Bottom-right Monospace Caption --><div class=\"absolute bottom-2 right-4 sm:right-8 font-mono text-[10.5px] tracking-[0.22em] text-slate-400 uppercase flex items-center gap-2\"><span class=\"w-6 h-px bg-[#7EE7C6]/50\"></span> THE STACK</div></div></div></div></section><!-- Trust Strip --> <section class=\"bg-white border-b border-[#E2E8F0]\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5\"><div class=\"grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-sm font-medium text-[#0F172A]\"><div class=\"flex items-center justify-center sm:justify-start gap-2.5\"><span class=\"w-8 h-8 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center text-[#0D1B2A] shrink-0\"><svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25\"></path></svg></span> <span>Digital editions</span></div><div class=\"flex items-center justify-center gap-2.5\"><span class=\"w-8 h-8 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center text-[#0D1B2A] shrink-0\"><svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5\"></path></svg></span> <span>Practical code examples</span></div><div class=\"flex items-center justify-center sm:justify-end gap-2.5\"><span class=\"w-8 h-8 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center text-[#0D1B2A] shrink-0\"><svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3\"></path></svg></span> <span>Instant PDF delivery</span></div></div></div></section><!-- Catalog Section --> <section id=\"catalog\" class=\"bg-[#F8FAFC] scroll-mt-16\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d manuals", len(data.WebJSBooks)))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 159, Col: 100}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+			templ_7745c5c3_Err = CatalogSection(data).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</span></div><div class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></section><!-- About Section Banner --> <section id=\"about\" class=\"bg-[#EEF2F6] border-t border-[#E2E8F0] scroll-mt-16\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20\"><div class=\"flex flex-col lg:flex-row lg:items-center justify-between gap-8\"><div class=\"max-w-2xl\"><div class=\"font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#64748B]\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			for _, book := range data.WebJSBooks {
-				templ_7745c5c3_Err = BookCard(book).Render(ctx, templ_7745c5c3_Buffer)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
+			var templ_7745c5c3_Var5 string
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs("// ABOUT DEVMANUALS")
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 135, Col: 30}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</div></section><!-- Python Track --><section id=\"python-track\" class=\"max-w-6xl mx-auto px-4 sm:px-6 pt-20 scroll-mt-20\"><div class=\"flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-zinc-800/80 mb-8\"><div><span class=\"font-mono text-xs uppercase tracking-widest text-amber-400\">Track 02 &middot; Standalone Editions</span><h2 class=\"text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50 mt-1\">Python Track</h2><p class=\"text-sm text-zinc-400 mt-1\">Practical Python engineering from core scripting and automation to production web applications.</p></div><span class=\"font-mono text-xs text-zinc-500\">")
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var14 string
-			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d manuals", len(data.PythonBooks)))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 179, Col: 101}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</span></div><div class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6\">")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, book := range data.PythonBooks {
-				templ_7745c5c3_Err = BookCard(book).Render(ctx, templ_7745c5c3_Buffer)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</div></section></div><!-- Trust / Delivery Strip --> <section class=\"max-w-6xl mx-auto px-4 sm:px-6 pt-20\"><div class=\"grid grid-cols-1 md:grid-cols-3 gap-5\"><div class=\"rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-6\"><div class=\"font-mono text-xs text-emerald-400 mb-2\">01 / SECURE CHECKOUT</div><h3 class=\"font-semibold text-zinc-100\">Powered by Paystack</h3><p class=\"text-sm text-zinc-400 mt-1.5 leading-relaxed\">Pay with card, bank transfer, USSD, or Apple Pay. Prices are verified server-side on every order.</p></div><div class=\"rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-6\"><div class=\"font-mono text-xs text-emerald-400 mb-2\">02 / INSTANT DELIVERY</div><h3 class=\"font-semibold text-zinc-100\">Direct PDF Downloads</h3><p class=\"text-sm text-zinc-400 mt-1.5 leading-relaxed\">Receive signed, private download links immediately on screen and in your inbox right after confirmation.</p></div><div class=\"rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-6\"><div class=\"font-mono text-xs text-emerald-400 mb-2\">03 / SELF-SERVICE RECOVERY</div><h3 class=\"font-semibold text-zinc-100\">Re-issue Expired Links</h3><p class=\"text-sm text-zinc-400 mt-1.5 leading-relaxed\">Lost your email or switched laptops? Request fresh download links anytime with your reference code.</p></div></div></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</div><h2 class=\"mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A]\">For developers who learn by building.</h2><p class=\"mt-3 text-base sm:text-lg text-[#64748B] leading-relaxed\">DevManuals is a digital bookshelf for practical programming guides you can return to as your skills grow.</p></div><div class=\"shrink-0\"><a href=\"#catalog\" class=\"inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors shadow-xs\"><span>Back to the catalog</span> <svg class=\"w-4 h-4\" viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z\" clip-rule=\"evenodd\"></path></svg></a></div></div></div></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
 		templ_7745c5c3_Err = Layout(
-			"DevManuals — Focused Engineering Manuals in PDF",
-			"Concise, DRM-free PDF programming manuals for HTML, CSS, JavaScript, TypeScript, Node.js, and Python.",
+			"DevManuals — Read better. Build better.",
+			"Practical programming books for curious developers. Instant DRM-free PDF editions for HTML, CSS, JavaScript, TypeScript, Node.js, and Python.",
 			"/",
 		).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {

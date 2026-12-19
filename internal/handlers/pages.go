@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"sort"
+	"strings"
 	"time"
 
 	"devmanuals/internal/db"
@@ -13,8 +15,9 @@ import (
 	"devmanuals/internal/views"
 )
 
-// HandleHome serves GET / with the editorial storefront highlighting the 5-book bundle
-// and listing all 7 individual books grouped by track.
+// HandleHome serves GET / with the dark-hero + light-catalog DevManuals storefront.
+// Supports optional HTMX category filtering and sorting via query parameters:
+// ?category=all|bundle|html-css|javascript|typescript|nodejs|python&sort=featured|price_asc|price_desc
 func (s *Server) HandleHome(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
@@ -29,7 +32,14 @@ func (s *Server) HandleHome(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	category := normalizeCategory(r.URL.Query().Get("category"))
+	sortBy := normalizeSort(r.URL.Query().Get("sort"))
+
 	var data views.HomePageData
+	data.Category = category
+	data.Sort = sortBy
+
+	// Compute bundle savings directly from SQLite bundle_items.
 	for i := range products {
 		p := products[i]
 		if p.IsBundle {
@@ -50,19 +60,76 @@ func (s *Server) HandleHome(w http.ResponseWriter, r *http.Request) {
 			if sum > p.PriceKobo {
 				data.SavingsKobo = sum - p.PriceKobo
 			}
-			continue
-		}
-
-		meta := models.GetBookMeta(p.Slug)
-		switch meta.Track {
-		case "python":
-			data.PythonBooks = append(data.PythonBooks, p)
-		default:
-			data.WebJSBooks = append(data.WebJSBooks, p)
+			break
 		}
 	}
 
+	// Filter products according to the selected category pill.
+	filtered := make([]models.Product, 0, len(products))
+	for _, p := range products {
+		if matchesCategory(p, category) {
+			filtered = append(filtered, p)
+		}
+	}
+
+	// Sort products (featured preserves bundle-first catalog order: 01/DM .. 08/DM).
+	switch sortBy {
+	case "price_asc":
+		sort.SliceStable(filtered, func(i, j int) bool {
+			return filtered[i].PriceKobo < filtered[j].PriceKobo
+		})
+	case "price_desc":
+		sort.SliceStable(filtered, func(i, j int) bool {
+			return filtered[i].PriceKobo > filtered[j].PriceKobo
+		})
+	}
+	data.CatalogItems = filtered
+
+	if isHTMX(r) && r.Header.Get("HX-Target") == "catalog-content" {
+		s.render(w, r, http.StatusOK, views.CatalogSection(data))
+		return
+	}
+
 	s.render(w, r, http.StatusOK, views.HomePage(data))
+}
+
+func normalizeCategory(raw string) string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "bundle", "html-css", "javascript", "typescript", "nodejs", "python":
+		return strings.ToLower(strings.TrimSpace(raw))
+	default:
+		return "all"
+	}
+}
+
+func normalizeSort(raw string) string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "price_asc", "price_desc":
+		return strings.ToLower(strings.TrimSpace(raw))
+	default:
+		return "featured"
+	}
+}
+
+func matchesCategory(p models.Product, category string) bool {
+	switch category {
+	case "all":
+		return true
+	case "bundle":
+		return p.IsBundle
+	case "html-css":
+		return p.Slug == "html-beginners" || p.Slug == "css-beginners"
+	case "javascript":
+		return p.Slug == "javascript-beginners"
+	case "typescript":
+		return p.Slug == "typescript-beginners"
+	case "nodejs":
+		return p.Slug == "nodejs-beginners"
+	case "python":
+		return p.Slug == "python-general" || p.Slug == "python-web-dev"
+	default:
+		return true
+	}
 }
 
 // HandleBookDetail serves GET /books/{slug} with book details and direct HTMX checkout form.

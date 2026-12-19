@@ -7,14 +7,34 @@ import (
 	"devmanuals/internal/models"
 )
 
+// CategoryOption represents a catalog filter pill.
+type CategoryOption struct {
+	Key   string
+	Label string
+}
+
+// CatalogCategories returns the ordered category filter pills.
+func CatalogCategories() []CategoryOption {
+	return []CategoryOption{
+		{Key: "all", Label: "All books"},
+		{Key: "bundle", Label: "Bundle"},
+		{Key: "html-css", Label: "HTML & CSS"},
+		{Key: "javascript", Label: "JavaScript"},
+		{Key: "typescript", Label: "TypeScript"},
+		{Key: "nodejs", Label: "Node.js"},
+		{Key: "python", Label: "Python"},
+	}
+}
+
 // HomePageData holds all view data for the storefront homepage.
 type HomePageData struct {
-	Bundle      *models.Product
-	BundleBooks []models.Product
-	BundleValue int64 // Sum of individual book prices in kobo
-	SavingsKobo int64 // BundleValue - Bundle.PriceKobo
-	WebJSBooks  []models.Product
-	PythonBooks []models.Product
+	Bundle       *models.Product
+	BundleBooks  []models.Product
+	BundleValue  int64 // Sum of individual book prices in kobo
+	SavingsKobo  int64 // BundleValue - Bundle.PriceKobo
+	CatalogItems []models.Product
+	Category     string
+	Sort         string
 }
 
 // BookPageData holds view data for GET /books/{slug}.
@@ -53,25 +73,112 @@ func formatExpiry(t time.Time) string {
 	return t.UTC().Format("02 Jan 2006 · 15:04 UTC")
 }
 
-// accentBadgeClasses returns complete literal Tailwind classes for Tailwind's static scanner.
+// cardStageBg returns a unique pastel background class per catalog item.
+// Complete literal Tailwind class names are used so Tailwind's static scanner keeps them.
+func cardStageBg(slug string) string {
+	switch slug {
+	case "web-js-5-book-bundle":
+		return "bg-[#DCEEE7]" // sage
+	case "html-beginners":
+		return "bg-[#FBF1DC]" // warm amber
+	case "css-beginners":
+		return "bg-[#E4EFFB]" // soft blue
+	case "javascript-beginners":
+		return "bg-[#FDECE2]" // peach
+	case "typescript-beginners":
+		return "bg-[#ECE8FC]" // lavender
+	case "nodejs-beginners":
+		return "bg-[#E0F5EE]" // mint
+	case "python-general":
+		return "bg-[#FBE9EE]" // soft rose
+	case "python-web-dev":
+		return "bg-[#E1F3F8]" // cyan
+	default:
+		return "bg-slate-100"
+	}
+}
+
+// cardEditionCode returns the bottom-right monospace edition code (01 / DM .. 08 / DM).
+func cardEditionCode(slug string) string {
+	switch slug {
+	case "web-js-5-book-bundle":
+		return "01 / DM"
+	case "html-beginners":
+		return "02 / DM"
+	case "css-beginners":
+		return "03 / DM"
+	case "javascript-beginners":
+		return "04 / DM"
+	case "typescript-beginners":
+		return "05 / DM"
+	case "nodejs-beginners":
+		return "06 / DM"
+	case "python-general":
+		return "07 / DM"
+	case "python-web-dev":
+		return "08 / DM"
+	default:
+		return "DM"
+	}
+}
+
+// cardMetaLabel returns the monospace uppercase meta line shown above each card title.
+func cardMetaLabel(slug string) string {
+	switch slug {
+	case "web-js-5-book-bundle":
+		return "5-BOOK BUNDLE / PDF"
+	case "html-beginners":
+		return "HTML / PDF"
+	case "css-beginners":
+		return "CSS / PDF"
+	case "javascript-beginners":
+		return "JAVASCRIPT / PDF"
+	case "typescript-beginners":
+		return "TYPESCRIPT / PDF"
+	case "nodejs-beginners":
+		return "NODE.JS / PDF"
+	case "python-general":
+		return "PYTHON / PDF"
+	case "python-web-dev":
+		return "PYTHON WEB / PDF"
+	default:
+		return "MANUAL / PDF"
+	}
+}
+
+// cardCoverTilt applies subtle alternating editorial book tilts on the pastel card stage.
+func cardCoverTilt(slug string) string {
+	switch slug {
+	case "web-js-5-book-bundle", "javascript-beginners", "python-general":
+		return "-rotate-2 group-hover:rotate-0"
+	case "html-beginners", "typescript-beginners", "python-web-dev":
+		return "rotate-2 group-hover:rotate-0"
+	case "css-beginners", "nodejs-beginners":
+		return "-rotate-1 group-hover:rotate-0"
+	default:
+		return "rotate-0"
+	}
+}
+
+// accentBadgeClasses returns light-theme badge classes for secondary pages (/books/{slug}).
 func accentBadgeClasses(slug string) string {
 	switch slug {
 	case "html-beginners":
-		return "bg-orange-500/10 text-orange-300 border-orange-500/25"
+		return "bg-orange-50 text-orange-700 border-orange-200"
 	case "css-beginners":
-		return "bg-sky-500/10 text-sky-300 border-sky-500/25"
+		return "bg-blue-50 text-blue-700 border-blue-200"
 	case "javascript-beginners":
-		return "bg-yellow-500/10 text-yellow-300 border-yellow-500/25"
+		return "bg-amber-50 text-amber-800 border-amber-200"
 	case "typescript-beginners":
-		return "bg-blue-500/10 text-blue-300 border-blue-500/25"
+		return "bg-violet-50 text-violet-700 border-violet-200"
 	case "nodejs-beginners":
-		return "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
+		return "bg-emerald-50 text-emerald-800 border-emerald-200"
 	case "python-general":
-		return "bg-amber-500/10 text-amber-300 border-amber-500/25"
+		return "bg-rose-50 text-rose-700 border-rose-200"
 	case "python-web-dev":
-		return "bg-teal-500/10 text-teal-300 border-teal-500/25"
+		return "bg-cyan-50 text-cyan-800 border-cyan-200"
 	default:
-		return "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
+		return "bg-[#7EE7C6]/25 text-[#0D1B2A] border-[#7EE7C6]/70"
 	}
 }
 
@@ -84,7 +191,12 @@ func isWebJSBook(slug string) bool {
 	}
 }
 
-// CheckoutErrorPayload carries an inline validation/API error for HTMX checkout form swaps.
-type CheckoutErrorPayload struct {
-	Message string
+func catalogURL(category, sortBy string) string {
+	if category == "" {
+		category = "all"
+	}
+	if sortBy == "" {
+		sortBy = "featured"
+	}
+	return fmt.Sprintf("/?category=%s&sort=%s", category, sortBy)
 }

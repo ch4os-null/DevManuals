@@ -1,0 +1,6 @@
+{
+  "files.associations": {
+    "Caddyfile": "plaintext",
+    "*.caddyfile": "plaintext"
+  }
+}
