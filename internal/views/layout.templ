@@ -12,7 +12,7 @@ templ Layout(title string, description string, currentPath string) {
 			<link rel="preconnect" href="https://fonts.googleapis.com"/>
 			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 			<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-			<link rel="stylesheet" href="/static/css/app.css?v=4"/>
+			<link rel="stylesheet" href="/static/css/app.css?v=5"/>
 			<script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous" defer></script>
 		</head>
 		<body class="bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#7EE7C6]/45 selection:text-[#0D1B2A] min-h-screen flex flex-col">
@@ -77,23 +77,59 @@ templ Layout(title string, description string, currentPath string) {
 			<main class="flex-1">
 				{ children... }
 			</main>
-			<!-- Dark Navy Footer -->
+			<!-- Structured 3-Column Dark Navy Footer -->
 			<footer class="bg-[#0D1B2A] text-slate-300 border-t border-white/[0.08]">
-				<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-					<a href="/" class="flex items-center gap-2.5">
-						<span class="w-7 h-7 rounded-md bg-[#7EE7C6] flex items-center justify-center text-[#0D1B2A] font-mono text-[10px] font-bold tracking-tighter">
-							&lt;/&gt;
-						</span>
-						<span class="font-bold tracking-tight text-base">
-							<span class="text-white">Dev</span><span class="text-[#7EE7C6]">Manuals</span>
-						</span>
-					</a>
-					<div class="flex flex-wrap items-center justify-center gap-5 text-sm">
-						<a href="/resend-link" class="text-slate-300 hover:text-[#7EE7C6] transition-colors">
-							Recover Download Link
-						</a>
-						<span class="text-slate-600">&middot;</span>
-						<span class="font-mono text-xs text-slate-400">&copy; 2026 DevManuals</span>
+				<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+					<div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
+						<!-- Column 1: Brand -->
+						<div class="md:col-span-5">
+							<a href="/" class="inline-flex items-center gap-2.5">
+								<span class="w-8 h-8 rounded-lg bg-[#7EE7C6] flex items-center justify-center text-[#0D1B2A] font-mono text-[11px] font-bold tracking-tighter">
+									&lt;/&gt;
+								</span>
+								<span class="font-bold tracking-tight text-lg">
+									<span class="text-white">Dev</span><span class="text-[#7EE7C6]">Manuals</span>
+								</span>
+							</a>
+							<p class="mt-3 text-sm text-slate-400 leading-relaxed max-w-sm">
+								Practical, DRM-free programming manuals for developers who learn by building.
+							</p>
+						</div>
+						<!-- Column 2: Store -->
+						<div class="md:col-span-3">
+							<div class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7EE7C6] mb-3">Store</div>
+							<ul class="space-y-2.5 text-sm">
+								<li>
+									<a href="/#catalog" class="text-slate-300 hover:text-white transition-colors">Catalog</a>
+								</li>
+								<li>
+									<a href="/books/web-js-5-book-bundle" class="text-slate-300 hover:text-white transition-colors">5-Book Web &amp; JS Bundle</a>
+								</li>
+								<li>
+									<a href="/#about" class="text-slate-300 hover:text-white transition-colors">About</a>
+								</li>
+							</ul>
+						</div>
+						<!-- Column 3: Support -->
+						<div class="md:col-span-4">
+							<div class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7EE7C6] mb-3">Support</div>
+							<ul class="space-y-2.5 text-sm">
+								<li>
+									<a href="/resend-link" class="text-slate-300 hover:text-white transition-colors">Recover Download Link</a>
+								</li>
+								<li class="text-slate-400">
+									Secure Paystack Checkout
+								</li>
+								<li class="font-mono text-xs text-slate-400 pt-0.5">
+									support@devmanuals.com
+								</li>
+							</ul>
+						</div>
+					</div>
+					<!-- Bottom Hairline Bar -->
+					<div class="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+						<span>&copy; 2026 DevManuals. All rights reserved.</span>
+						<span class="font-mono">Instant PDF Delivery | Built with Go</span>
 					</div>
 				</div>
 			</footer>

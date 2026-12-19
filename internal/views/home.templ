@@ -131,40 +131,20 @@ templ HomePage(data HomePageData) {
 		<!-- Upgraded Editorial About Section -->
 		<section id="about" class="bg-[#EEF2F6] border-t border-[#E2E8F0] scroll-mt-16">
 			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
-				<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-					<!-- Left: Mission and What You Get -->
-					<div class="lg:col-span-7">
-						<div class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#64748B]">
-							{ "// ABOUT DEVMANUALS" }
-						</div>
-						<h2 class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-tight">
-							For developers who learn by building.
-						</h2>
-						<p class="mt-4 text-base text-[#0F172A]/80 leading-relaxed max-w-2xl">
-							DevManuals is an independent digital bookshelf of practical, zero-fluff beginner programming manuals built from real engineering experience. Instead of scattered blog posts and hours of filler video, every manual gives you a clear mental model, working code examples, and a clean PDF reference you actually return to while writing software.
-						</p>
-						<div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-							<div class="rounded-xl border border-[#E2E8F0] bg-white p-5">
-								<div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]">01 / Format</div>
-								<div class="mt-1.5 font-bold text-[#0F172A]">DRM-free PDFs</div>
-								<p class="mt-1 text-xs text-[#64748B] leading-relaxed">
-									Instant download links after Paystack verification. Read offline on any device.
-								</p>
+				<!-- Top 2-Column Row -->
+				<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+					<!-- Left (7 cols): Mission + CTA -->
+					<div class="lg:col-span-7 flex flex-col justify-between">
+						<div>
+							<div class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#64748B]">
+								{ "// ABOUT DEVMANUALS" }
 							</div>
-							<div class="rounded-xl border border-[#E2E8F0] bg-white p-5">
-								<div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]">02 / Tracks</div>
-								<div class="mt-1.5 font-bold text-[#0F172A]">Web &amp; Python</div>
-								<p class="mt-1 text-xs text-[#64748B] leading-relaxed">
-									5-book Web &amp; JS track (HTML, CSS, JS, TS, Node.js) plus 2 dedicated Python manuals.
-								</p>
-							</div>
-							<div class="rounded-xl border border-[#E2E8F0] bg-white p-5">
-								<div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]">03 / Approach</div>
-								<div class="mt-1.5 font-bold text-[#0F172A]">Code-first guides</div>
-								<p class="mt-1 text-xs text-[#64748B] leading-relaxed">
-									Practical patterns and real examples written to build lasting engineering habits.
-								</p>
-							</div>
+							<h2 class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-tight">
+								For developers who learn by building.
+							</h2>
+							<p class="mt-4 text-base text-[#0F172A]/80 leading-relaxed max-w-2xl">
+								DevManuals is an independent digital bookshelf of practical, zero-fluff beginner programming manuals built from real engineering experience. Instead of scattered blog posts and hours of filler video, every manual gives you a clear mental model, working code examples, and a clean PDF reference you actually return to while writing software.
+							</p>
 						</div>
 						<div class="mt-8">
 							<a
@@ -178,27 +158,63 @@ templ HomePage(data HomePageData) {
 							</a>
 						</div>
 					</div>
-					<!-- Right: Author Note Card -->
+					<!-- Right (5 cols): Author Note Card -->
 					<div class="lg:col-span-5">
-						<div class="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-xs">
-							<div class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">{ "// AUTHOR NOTE" }</div>
-							<div class="mt-4 flex items-center gap-4">
-								<div class="w-12 h-12 rounded-xl bg-[#0D1B2A] text-[#7EE7C6] font-mono font-bold text-base flex items-center justify-center shrink-0">
-									IA
+						<div class="h-full flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-xs">
+							<div>
+								<div class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">{ "// AUTHOR NOTE" }</div>
+								<div class="mt-4 flex items-center gap-4">
+									<div class="w-12 h-12 rounded-xl bg-[#0D1B2A] text-[#7EE7C6] font-mono font-bold text-base flex items-center justify-center shrink-0">
+										IA
+									</div>
+									<div>
+										<h3 class="text-lg font-extrabold text-[#0F172A] tracking-tight">Ibrahim Atoyebi</h3>
+										<p class="font-mono text-[11px] text-[#64748B]">Full-Stack Engineer | Cybersecurity (LAUTECH)</p>
+									</div>
 								</div>
-								<div>
-									<h3 class="text-lg font-extrabold text-[#0F172A] tracking-tight">Ibrahim Atoyebi</h3>
-									<p class="font-mono text-[11px] text-[#64748B]">Full-Stack Engineer &middot; Cybersecurity (LAUTECH)</p>
-								</div>
+								<p class="mt-4 text-sm text-[#0F172A]/85 leading-relaxed">
+									I built DevManuals to give beginners the kind of clear, structured handbooks I wished I had when starting out. Every guide strips away unnecessary jargon and focuses on the fundamentals that help you ship real projects with confidence.
+								</p>
 							</div>
-							<p class="mt-4 text-sm text-[#0F172A]/85 leading-relaxed">
-								I built DevManuals to give beginners the kind of clear, structured handbooks I wished I had when starting out. Every guide strips away unnecessary jargon and focuses on the fundamentals that help you ship real projects with confidence.
-							</p>
-							<div class="mt-5 pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-mono text-[#64748B]">
-								<span>Instant Paystack Checkout</span>
-								<a href="/resend-link" class="text-[#0D1B2A] font-semibold hover:underline underline-offset-4">Recover a link -&gt;</a>
+							<div class="mt-6 pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-mono text-[#64748B]">
+								<a
+									href="https://github.com/ch4os-null"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex items-center gap-1.5 text-[#0D1B2A] font-semibold hover:underline underline-offset-4"
+								>
+									<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+									</svg>
+									<span>GitHub</span>
+								</a>
+								<span>Ogbomoso, NG</span>
 							</div>
 						</div>
+					</div>
+				</div>
+				<!-- Full-Width 3-Column Feature Row -->
+				<div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-10">
+					<div class="rounded-xl border border-[#E2E8F0] bg-white p-6">
+						<div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]">01 / Format</div>
+						<div class="mt-1.5 text-base font-bold text-[#0F172A]">DRM-free PDFs</div>
+						<p class="mt-1.5 text-sm text-[#64748B] leading-relaxed">
+							Instant download links issued right after Paystack verification. Read offline on any laptop, tablet, or phone.
+						</p>
+					</div>
+					<div class="rounded-xl border border-[#E2E8F0] bg-white p-6">
+						<div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]">02 / Tracks</div>
+						<div class="mt-1.5 text-base font-bold text-[#0F172A]">Web &amp; Python</div>
+						<p class="mt-1.5 text-sm text-[#64748B] leading-relaxed">
+							A 5-book Web &amp; JS track (HTML, CSS, JavaScript, TypeScript, Node.js) plus 2 dedicated Python manuals.
+						</p>
+					</div>
+					<div class="rounded-xl border border-[#E2E8F0] bg-white p-6">
+						<div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]">03 / Approach</div>
+						<div class="mt-1.5 text-base font-bold text-[#0F172A]">Code-first guides</div>
+						<p class="mt-1.5 text-sm text-[#64748B] leading-relaxed">
+							Practical patterns and real examples written to build lasting engineering habits without filler.
+						</p>
 					</div>
 				</div>
 			</div>
