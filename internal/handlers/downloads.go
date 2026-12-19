@@ -74,7 +74,7 @@ func (s *Server) HandleDownload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if isBundle == 1 || strings.TrimSpace(filePath) == "" {
+	if strings.TrimSpace(filePath) == "" {
 		http.Error(w, "File unavailable for this item.", http.StatusNotFound)
 		return
 	}

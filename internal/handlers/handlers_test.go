@@ -128,7 +128,7 @@ func TestSeedIdempotentAndBundleExcludesPython(t *testing.T) {
 	if err != nil {
 		t.Fatalf("get bundle: %v", err)
 	}
-	if bundle.PriceKobo != 2250000 || bundle.FilePath != "" || !bundle.IsBundle {
+	if bundle.PriceKobo != 2250000 || bundle.FilePath != "web-js-5-book-bundle.pdf" || !bundle.IsBundle {
 		t.Fatalf("unexpected bundle fields: %+v", bundle)
 	}
 
@@ -282,7 +282,7 @@ func TestWebhookSignatureIdempotencyAndBundleTokens(t *testing.T) {
 		t.Fatalf("expected order to remain pending, got %s", order.Status)
 	}
 
-	// 3. Valid webhook -> 200, order paid, 5 tokens minted (no Python)
+	// 3. Valid webhook -> 200, order paid, 1 combined download token minted for web-js-5-book-bundle.pdf
 	if rec := makeWebhook(bundle.PriceKobo, "VALID"); rec.Code != http.StatusOK {
 		t.Fatalf("expected 200 for valid webhook, got %d: %s", rec.Code, rec.Body.String())
 	}
@@ -296,34 +296,44 @@ func TestWebhookSignatureIdempotencyAndBundleTokens(t *testing.T) {
 	if err := srv.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM download_tokens WHERE order_id = 'ord_1'`).Scan(&tokenCount); err != nil {
 		t.Fatalf("count tokens: %v", err)
 	}
-	if tokenCount != 5 {
-		t.Fatalf("expected 5 tokens for bundle, got %d", tokenCount)
+	if tokenCount != 1 {
+		t.Fatalf("expected 1 combined token for bundle, got %d", tokenCount)
 	}
 
 	links, err := db.ListLatestDownloadLinksForOrder(ctx, srv.DB, "ord_1", srv.Config.AppURL)
 	if err != nil {
 		t.Fatalf("list links: %v", err)
 	}
-	for _, l := range links {
-		if strings.Contains(l.ProductSlug, "python") {
-			t.Fatalf("bundle token unexpectedly issued for Python book: %s", l.ProductSlug)
-		}
-		if l.MaxDownloads != 5 {
-			t.Fatalf("expected max_downloads=5, got %d", l.MaxDownloads)
-		}
-		if time.Until(l.ExpiresAt) < 47*time.Hour {
-			t.Fatalf("expected ~48h expiry, got %v", l.ExpiresAt)
-		}
+	if len(links) != 1 || links[0].ProductSlug != "web-js-5-book-bundle" {
+		t.Fatalf("expected single link for web-js-5-book-bundle, got %+v", links)
+	}
+	if links[0].MaxDownloads != 5 {
+		t.Fatalf("expected max_downloads=5, got %d", links[0].MaxDownloads)
+	}
+	if time.Until(links[0].ExpiresAt) < 47*time.Hour {
+		t.Fatalf("expected ~48h expiry, got %v", links[0].ExpiresAt)
 	}
 
-	// 4. Duplicate webhook -> 200 idempotent, still 5 tokens
+	// Verify the combined bundle PDF downloads cleanly via that 1 token.
+	bundlePDF := []byte("%PDF-1.7\n%Combined 5-book bundle\n")
+	if err := os.WriteFile(filepath.Join(srv.Config.PrivateBooksDir, "web-js-5-book-bundle.pdf"), bundlePDF, 0o600); err != nil {
+		t.Fatalf("write bundle pdf: %v", err)
+	}
+	dlReq := httptest.NewRequest(http.MethodGet, "/downloads/"+links[0].Token, nil)
+	dlRec := httptest.NewRecorder()
+	mux.ServeHTTP(dlRec, dlReq)
+	if dlRec.Code != http.StatusOK || !bytes.Equal(dlRec.Body.Bytes(), bundlePDF) {
+		t.Fatalf("expected 200 downloading combined bundle PDF, got %d", dlRec.Code)
+	}
+
+	// 4. Duplicate webhook -> 200 idempotent, still 1 token
 	if rec := makeWebhook(bundle.PriceKobo, "VALID"); rec.Code != http.StatusOK {
 		t.Fatalf("expected 200 for duplicate webhook, got %d", rec.Code)
 	}
 	if err := srv.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM download_tokens WHERE order_id = 'ord_1'`).Scan(&tokenCount); err != nil {
 		t.Fatalf("recount tokens: %v", err)
 	}
-	if tokenCount != 5 {
+	if tokenCount != 1 {
 		t.Fatalf("duplicate webhook must not mint extra tokens; got %d", tokenCount)
 	}
 }
@@ -783,6 +793,37 @@ func TestAdminPDFUploadAndTokenRevoke(t *testing.T) {
 	saved, err := os.ReadFile(filepath.Join(srv.Config.PrivateBooksDir, "css-beginners.pdf"))
 	if err != nil || !bytes.Equal(saved, validPDF) {
 		t.Fatalf("expected saved pdf matching upload, err=%v", err)
+	}
+
+	// Verify combined bundle PDF upload also works and appears on /admin/books.
+	bundle, _ := db.GetProductBySlug(ctx, srv.DB, "web-js-5-book-bundle")
+	var bBuf bytes.Buffer
+	bMW := multipart.NewWriter(&bBuf)
+	bFW, err := bMW.CreateFormFile("pdf", "bundle.pdf")
+	if err != nil {
+		t.Fatalf("CreateFormFile bundle: %v", err)
+	}
+	bundlePDF := []byte("%PDF-1.7\n%Combined bundle admin upload\n")
+	_, _ = bFW.Write(bundlePDF)
+	_ = bMW.Close()
+	bReq := httptest.NewRequest(http.MethodPost, "/admin/books/"+bundle.ID+"/upload-pdf", &bBuf)
+	bReq.Header.Set("Content-Type", bMW.FormDataContentType())
+	bReq.AddCookie(cookie)
+	bRec := httptest.NewRecorder()
+	mux.ServeHTTP(bRec, bReq)
+	if !strings.Contains(bRec.Header().Get("Location"), "notice=") {
+		t.Fatalf("expected notice redirect for bundle PDF upload, got %q", bRec.Header().Get("Location"))
+	}
+	savedBundle, err := os.ReadFile(filepath.Join(srv.Config.PrivateBooksDir, "web-js-5-book-bundle.pdf"))
+	if err != nil || !bytes.Equal(savedBundle, bundlePDF) {
+		t.Fatalf("expected saved bundle pdf matching upload, err=%v", err)
+	}
+	booksReq := httptest.NewRequest(http.MethodGet, "/admin/books", nil)
+	booksReq.AddCookie(cookie)
+	booksRec := httptest.NewRecorder()
+	mux.ServeHTTP(booksRec, booksReq)
+	if !strings.Contains(booksRec.Body.String(), "web-js-5-book-bundle.pdf") {
+		t.Fatalf("expected /admin/books to display web-js-5-book-bundle.pdf")
 	}
 
 	// Token revoke immediately expires download link.

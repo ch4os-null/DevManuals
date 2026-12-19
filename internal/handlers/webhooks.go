@@ -86,13 +86,13 @@ func (s *Server) HandlePaystackWebhook(w http.ResponseWriter, r *http.Request) {
 	var pageCount sql.NullInt64
 	err = tx.QueryRowContext(ctx, `
 		SELECT o.id, o.paystack_reference, o.product_id, o.buyer_name, o.buyer_email, o.amount_kobo, o.status,
-		       p.id, p.slug, p.title, p.is_bundle, p.page_count
+		       p.id, p.slug, p.title, p.is_bundle, COALESCE(p.file_path, ''), p.page_count
 		FROM orders o
 		JOIN products p ON p.id = o.product_id
 		WHERE o.paystack_reference = ?
 	`, ref).Scan(
 		&order.ID, &order.PaystackReference, &order.ProductID, &order.BuyerName, &order.BuyerEmail, &order.AmountKobo, &order.Status,
-		&product.ID, &product.Slug, &product.Title, &isBundle, &pageCount,
+		&product.ID, &product.Slug, &product.Title, &isBundle, &product.FilePath, &pageCount,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -193,7 +193,9 @@ func (s *Server) mintTokensTx(
 	maxDownloads int,
 ) ([]models.DownloadLink, error) {
 	var targets []models.Product
-	if product.IsBundle {
+	// Single-file products (including combined bundle PDFs) mint 1 token directly.
+	// Only expand bundle_items when a bundle has no combined file_path configured.
+	if product.IsBundle && strings.TrimSpace(product.FilePath) == "" {
 		books, err := db.ListBundleBooks(ctx, tx, product.ID)
 		if err != nil {
 			return nil, fmt.Errorf("list bundle books: %w", err)

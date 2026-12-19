@@ -115,7 +115,8 @@ func (s *Server) HandleAdminBooks(w http.ResponseWriter, r *http.Request) {
 			if n, err := db.CountBundleItems(ctx, s.DB, p.ID); err == nil {
 				row.BundleSize = n
 			}
-		} else if p.FilePath != "" {
+		}
+		if p.FilePath != "" {
 			if full, err := resolveSafeBookPath(s.Config.PrivateBooksDir, p.FilePath); err == nil {
 				if info, err := os.Stat(full); err == nil && info.Mode().IsRegular() {
 					row.PDFExists = true
@@ -250,7 +251,7 @@ func (s *Server) HandleAdminBookEditPage(w http.ResponseWriter, r *http.Request)
 
 	selected, _ := db.ListBundleBookIDs(ctx, s.DB, product.ID)
 	pdfExists := false
-	if !product.IsBundle && product.FilePath != "" {
+	if product.FilePath != "" {
 		if full, err := resolveSafeBookPath(s.Config.PrivateBooksDir, product.FilePath); err == nil {
 			if info, err := os.Stat(full); err == nil && info.Mode().IsRegular() {
 				pdfExists = true
@@ -365,10 +366,6 @@ func (s *Server) HandleAdminBookUploadPDF(w http.ResponseWriter, r *http.Request
 			return
 		}
 		http.Error(w, "Database error", http.StatusInternalServerError)
-		return
-	}
-	if product.IsBundle {
-		http.Redirect(w, r, "/admin/books/"+id+"/edit?error="+url.QueryEscape("Bundles do not have a single PDF file."), http.StatusSeeOther)
 		return
 	}
 
@@ -570,13 +567,13 @@ func (s *Server) HandleAdminOrderResend(w http.ResponseWriter, r *http.Request) 
 	var pageCount sql.NullInt64
 	err = tx.QueryRowContext(ctx, `
 		SELECT o.id, o.paystack_reference, o.product_id, o.buyer_name, o.buyer_email, o.amount_kobo, o.status,
-		       p.id, p.slug, p.title, p.is_bundle, p.page_count
+		       p.id, p.slug, p.title, p.is_bundle, COALESCE(p.file_path, ''), p.page_count
 		FROM orders o
 		JOIN products p ON p.id = o.product_id
 		WHERE o.id = ?
 	`, orderID).Scan(
 		&order.ID, &order.PaystackReference, &order.ProductID, &order.BuyerName, &order.BuyerEmail, &order.AmountKobo, &order.Status,
-		&product.ID, &product.Slug, &product.Title, &isBundle, &pageCount,
+		&product.ID, &product.Slug, &product.Title, &isBundle, &product.FilePath, &pageCount,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

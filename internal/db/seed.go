@@ -103,10 +103,10 @@ var seedProducts = []seedProduct{
 		Slug:        "web-js-5-book-bundle",
 		Title:       "Complete 5-Book Web & JavaScript Bundle",
 		Subtitle:    "HTML, CSS, JavaScript, TypeScript & Node.js: save ₦10,000 today.",
-		Description: "The complete modern web engineering track in one curated digital edition. Includes all five Web & JavaScript manuals: HTML, CSS, JavaScript, TypeScript, and Node.js, with instant individual PDF downloads. (Python manuals are sold separately.)",
+		Description: "The complete modern web engineering track in one curated digital edition. Includes all five Web & JavaScript manuals: HTML, CSS, JavaScript, TypeScript, and Node.js in one combined PDF download. (Python manuals are sold separately.)",
 		PriceKobo:   2250000,
 		IsBundle:    1,
-		FilePath:    sql.NullString{Valid: false},
+		FilePath:    sql.NullString{String: "web-js-5-book-bundle.pdf", Valid: true},
 		PageCount:   sql.NullInt64{Valid: false},
 	},
 }

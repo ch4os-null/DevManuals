@@ -15,7 +15,7 @@ type Product struct {
 	Description string
 	PriceKobo   int64
 	IsBundle    bool
-	FilePath    string // Empty for bundles
+	FilePath    string // Filename inside PRIVATE_BOOKS_DIR (also used by single-file bundles)
 	PageCount   *int   // Nullable; omitted in UI when nil or <= 0
 	IsActive    bool
 	CreatedAt   time.Time
