@@ -29,9 +29,9 @@
 
   <text x="50" y="294" fill="#f8fafc" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="29" font-weight="800" letter-spacing="-0.8">5-Book Web</text>
   <text x="50" y="324" fill="#7ee7c6" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="24" font-weight="700" letter-spacing="-0.5">&amp; JS Bundle</text>
-  <text x="50" y="352" fill="#94a3b8" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9.5" letter-spacing="0.6">HTML · CSS · JS · TS · NODE</text>
+  <text x="50" y="352" fill="#94a3b8" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9.5" letter-spacing="0.6">HTML Â· CSS Â· JS Â· TS Â· NODE</text>
 
   <line x1="50" y1="366" x2="274" y2="366" stroke="#ffffff" stroke-opacity="0.1"/>
   <text x="50" y="382" fill="#64748b" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9" letter-spacing="1.2">EDITION 01 / DM</text>
-  <text x="274" y="382" text-anchor="end" fill="#7ee7c6" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9">988 PP</text>
+  <text x="274" y="382" text-anchor="end" fill="#7ee7c6" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9">5 BOOKS</text>
 </svg>

@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -59,6 +60,9 @@ func newTestServer(t *testing.T, paystackURL string) (*Server, *http.ServeMux) {
 		ResendAPIKey:      "", // Console fallback during tests
 		ResendFromEmail:   "DevManuals <manuals@devmanuals.dev>",
 		ResendBaseURL:     "https://api.resend.com",
+		AdminUsername:     "admin",
+		AdminPassword:     "supersecretpass",
+		SessionSecret:     "test-session-secret-key-at-least-32-chars-long",
 	}
 
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -77,6 +81,22 @@ func newTestServer(t *testing.T, paystackURL string) (*Server, *http.ServeMux) {
 	mux.HandleFunc("POST /resend-link", srv.HandleResendSubmit)
 	mux.HandleFunc("GET /downloads/{token}", srv.HandleDownload)
 	mux.HandleFunc("GET /health", srv.HandleHealth)
+
+	mux.HandleFunc("GET /admin/login", srv.HandleAdminLoginPage)
+	mux.HandleFunc("POST /admin/login", srv.HandleAdminLoginSubmit)
+	mux.HandleFunc("POST /admin/logout", srv.HandleAdminLogout)
+	mux.HandleFunc("GET /admin", srv.RequireAdmin(srv.HandleAdminDashboard))
+	mux.HandleFunc("GET /admin/{$}", srv.RequireAdmin(srv.HandleAdminDashboard))
+	mux.HandleFunc("GET /admin/books", srv.RequireAdmin(srv.HandleAdminBooks))
+	mux.HandleFunc("GET /admin/books/new", srv.RequireAdmin(srv.HandleAdminBookNewPage))
+	mux.HandleFunc("POST /admin/books/new", srv.RequireAdmin(srv.HandleAdminBookCreate))
+	mux.HandleFunc("GET /admin/books/{id}/edit", srv.RequireAdmin(srv.HandleAdminBookEditPage))
+	mux.HandleFunc("POST /admin/books/{id}/edit", srv.RequireAdmin(srv.HandleAdminBookUpdate))
+	mux.HandleFunc("POST /admin/books/{id}/upload-pdf", srv.RequireAdmin(srv.HandleAdminBookUploadPDF))
+	mux.HandleFunc("POST /admin/books/{id}/delete", srv.RequireAdmin(srv.HandleAdminBookDelete))
+	mux.HandleFunc("GET /admin/orders", srv.RequireAdmin(srv.HandleAdminOrders))
+	mux.HandleFunc("POST /admin/orders/{id}/resend", srv.RequireAdmin(srv.HandleAdminOrderResend))
+	mux.HandleFunc("POST /admin/tokens/{id}/revoke", srv.RequireAdmin(srv.HandleAdminTokenRevoke))
 
 	return srv, mux
 }
@@ -554,3 +574,243 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 }
 
 var _ = sql.ErrNoRows
+
+func loginAsAdmin(t *testing.T, mux *http.ServeMux) *http.Cookie {
+	t.Helper()
+	form := url.Values{
+		"username": {"admin"},
+		"password": {"supersecretpass"},
+	}
+	req := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/admin" {
+		t.Fatalf("expected login redirect to /admin, got %d loc=%q", rec.Code, rec.Header().Get("Location"))
+	}
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == adminSessionCookieName {
+			if !c.HttpOnly || c.SameSite != http.SameSiteLaxMode {
+				t.Fatalf("expected HttpOnly SameSite=Lax cookie, got HttpOnly=%v SameSite=%v", c.HttpOnly, c.SameSite)
+			}
+			return c
+		}
+	}
+	t.Fatal("missing admin session cookie after login")
+	return nil
+}
+
+func TestAdminAuthAndDashboard(t *testing.T) {
+	_, mux := newTestServer(t, "https://api.paystack.co")
+
+	// Unauthenticated access redirects to /admin/login.
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin", nil))
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/admin/login" {
+		t.Fatalf("expected redirect to /admin/login, got %d loc=%q", rec.Code, rec.Header().Get("Location"))
+	}
+
+	// Wrong credentials rejected with 401.
+	badForm := url.Values{"username": {"admin"}, "password": {"wrong"}}
+	badReq := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader(badForm.Encode()))
+	badReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	badRec := httptest.NewRecorder()
+	mux.ServeHTTP(badRec, badReq)
+	if badRec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 for bad admin password, got %d", badRec.Code)
+	}
+
+	// Successful login and dashboard render.
+	cookie := loginAsAdmin(t, mux)
+	dashReq := httptest.NewRequest(http.MethodGet, "/admin", nil)
+	dashReq.AddCookie(cookie)
+	dashRec := httptest.NewRecorder()
+	mux.ServeHTTP(dashRec, dashReq)
+	if dashRec.Code != http.StatusOK || !strings.Contains(dashRec.Body.String(), "Total Revenue") {
+		t.Fatalf("expected 200 admin dashboard, got %d", dashRec.Code)
+	}
+}
+
+func TestAdminBookCreateEditPriceAndDelete(t *testing.T) {
+	srv, mux := newTestServer(t, "https://api.paystack.co")
+	ctx := context.Background()
+	cookie := loginAsAdmin(t, mux)
+
+	// Create new book with price in Naira (9500 -> 950000 kobo) and blank page_count (NULL).
+	createForm := url.Values{
+		"title":       {"Go for Beginners"},
+		"slug":        {"go-beginners"},
+		"subtitle":    {"Fast, reliable backend services with Go."},
+		"description": {"A practical guide to Go stdlib, concurrency, and HTTP APIs."},
+		"price_naira": {"9500"},
+		"page_count":  {""},
+		"is_active":   {"on"},
+	}
+	createReq := httptest.NewRequest(http.MethodPost, "/admin/books/new", strings.NewReader(createForm.Encode()))
+	createReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	createReq.AddCookie(cookie)
+	createRec := httptest.NewRecorder()
+	mux.ServeHTTP(createRec, createReq)
+	if createRec.Code != http.StatusSeeOther {
+		t.Fatalf("expected redirect after create, got %d: %s", createRec.Code, createRec.Body.String())
+	}
+
+	created, err := db.GetProductBySlug(ctx, srv.DB, "go-beginners")
+	if err != nil {
+		t.Fatalf("GetProductBySlug created book: %v", err)
+	}
+	if created.PriceKobo != 950000 {
+		t.Fatalf("expected 950000 kobo, got %d", created.PriceKobo)
+	}
+	if created.PageCount != nil {
+		t.Fatalf("expected nil PageCount, got %v", *created.PageCount)
+	}
+
+	// Edit price to 12000 Naira (1200000 kobo).
+	editForm := url.Values{
+		"title":       {"Go for Beginners (2nd Ed)"},
+		"subtitle":    {"Fast, reliable backend services with Go."},
+		"description": {"Updated edition."},
+		"price_naira": {"12000"},
+		"page_count":  {""},
+		"is_active":   {"on"},
+	}
+	editReq := httptest.NewRequest(http.MethodPost, "/admin/books/"+created.ID+"/edit", strings.NewReader(editForm.Encode()))
+	editReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	editReq.AddCookie(cookie)
+	editRec := httptest.NewRecorder()
+	mux.ServeHTTP(editRec, editReq)
+	if editRec.Code != http.StatusSeeOther {
+		t.Fatalf("expected redirect after edit, got %d", editRec.Code)
+	}
+
+	updated, err := db.GetProductByID(ctx, srv.DB, created.ID)
+	if err != nil {
+		t.Fatalf("GetProductByID updated: %v", err)
+	}
+	if updated.PriceKobo != 1200000 || updated.Title != "Go for Beginners (2nd Ed)" {
+		t.Fatalf("unexpected updated product: %+v", updated)
+	}
+
+	// Hard-delete book with 0 orders.
+	delReq := httptest.NewRequest(http.MethodPost, "/admin/books/"+created.ID+"/delete", nil)
+	delReq.AddCookie(cookie)
+	delRec := httptest.NewRecorder()
+	mux.ServeHTTP(delRec, delReq)
+	if delRec.Code != http.StatusSeeOther {
+		t.Fatalf("expected redirect after delete, got %d", delRec.Code)
+	}
+	if _, err := db.GetProductByID(ctx, srv.DB, created.ID); !strings.Contains(err.Error(), "no rows") {
+		t.Fatalf("expected deleted product to be gone, got err=%v", err)
+	}
+
+	// Soft-delete (archive) product that has an existing order.
+	htmlBook, _ := db.GetProductBySlug(ctx, srv.DB, "html-beginners")
+	_, _ = srv.DB.ExecContext(ctx, `
+		INSERT INTO orders (id, paystack_reference, product_id, buyer_name, buyer_email, amount_kobo, status)
+		VALUES ('ord_keep', 'DM-KEEP1', ?, 'Buyer', 'buyer@example.com', ?, 'paid')
+	`, htmlBook.ID, htmlBook.PriceKobo)
+
+	archReq := httptest.NewRequest(http.MethodPost, "/admin/books/"+htmlBook.ID+"/delete", nil)
+	archReq.AddCookie(cookie)
+	archRec := httptest.NewRecorder()
+	mux.ServeHTTP(archRec, archReq)
+	if archRec.Code != http.StatusSeeOther {
+		t.Fatalf("expected redirect after archive, got %d", archRec.Code)
+	}
+	archived, err := db.GetProductByID(ctx, srv.DB, htmlBook.ID)
+	if err != nil || archived.IsActive {
+		t.Fatalf("expected product archived (is_active=false), got %+v err=%v", archived, err)
+	}
+}
+
+func TestAdminPDFUploadAndTokenRevoke(t *testing.T) {
+	srv, mux := newTestServer(t, "https://api.paystack.co")
+	ctx := context.Background()
+	cookie := loginAsAdmin(t, mux)
+
+	book, _ := db.GetProductBySlug(ctx, srv.DB, "css-beginners")
+
+	upload := func(content []byte) *httptest.ResponseRecorder {
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+		fw, err := mw.CreateFormFile("pdf", "../../evil.pdf")
+		if err != nil {
+			t.Fatalf("CreateFormFile: %v", err)
+		}
+		_, _ = fw.Write(content)
+		_ = mw.Close()
+
+		req := httptest.NewRequest(http.MethodPost, "/admin/books/"+book.ID+"/upload-pdf", &buf)
+		req.Header.Set("Content-Type", mw.FormDataContentType())
+		req.AddCookie(cookie)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		return rec
+	}
+
+	// Reject non-PDF payload.
+	badRec := upload([]byte("NOT A PDF FILE"))
+	if !strings.Contains(badRec.Header().Get("Location"), "error=") {
+		t.Fatalf("expected error redirect for non-PDF upload, got %q", badRec.Header().Get("Location"))
+	}
+
+	// Accept valid PDF payload with %PDF- magic bytes.
+	validPDF := []byte("%PDF-1.7\n%Admin uploaded content\n")
+	goodRec := upload(validPDF)
+	if !strings.Contains(goodRec.Header().Get("Location"), "notice=") {
+		t.Fatalf("expected notice redirect for valid PDF upload, got %q", goodRec.Header().Get("Location"))
+	}
+	saved, err := os.ReadFile(filepath.Join(srv.Config.PrivateBooksDir, "css-beginners.pdf"))
+	if err != nil || !bytes.Equal(saved, validPDF) {
+		t.Fatalf("expected saved pdf matching upload, err=%v", err)
+	}
+
+	// Token revoke immediately expires download link.
+	_, _ = srv.DB.ExecContext(ctx, `
+		INSERT INTO orders (id, paystack_reference, product_id, buyer_name, buyer_email, amount_kobo, status)
+		VALUES ('ord_rev', 'DM-REV1', ?, 'Buyer', 'buyer@example.com', ?, 'paid')
+	`, book.ID, book.PriceKobo)
+	_, _ = srv.DB.ExecContext(ctx, `
+		INSERT INTO download_tokens (id, order_id, product_id, token, max_downloads, download_count, expires_at)
+		VALUES ('tok_rev', 'ord_rev', ?, 'rev-tok-999', 5, 0, ?)
+	`, book.ID, time.Now().UTC().Add(24*time.Hour).Format(time.RFC3339))
+
+	revReq := httptest.NewRequest(http.MethodPost, "/admin/tokens/tok_rev/revoke", nil)
+	revReq.AddCookie(cookie)
+	revRec := httptest.NewRecorder()
+	mux.ServeHTTP(revRec, revReq)
+	if revRec.Code != http.StatusSeeOther {
+		t.Fatalf("expected redirect after revoke, got %d", revRec.Code)
+	}
+
+	dlRec := httptest.NewRecorder()
+	mux.ServeHTTP(dlRec, httptest.NewRequest(http.MethodGet, "/downloads/rev-tok-999", nil))
+	if dlRec.Code != http.StatusGone {
+		t.Fatalf("expected 410 Gone for revoked token, got %d", dlRec.Code)
+	}
+}
+
+func TestNullPageCountHidden(t *testing.T) {
+	srv, mux := newTestServer(t, "https://api.paystack.co")
+	ctx := context.Background()
+
+	products, err := db.ListActiveProducts(ctx, srv.DB)
+	if err != nil {
+		t.Fatalf("ListActiveProducts: %v", err)
+	}
+	for _, p := range products {
+		if p.PageCount != nil {
+			t.Fatalf("expected seeded product %s to have nil PageCount, got %d", p.Slug, *p.PageCount)
+		}
+	}
+
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/books/javascript-beginners", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("book page expected 200, got %d", rec.Code)
+	}
+	if strings.Contains(rec.Body.String(), " pages<") {
+		t.Fatalf("expected page count hidden when NULL, found 'pages' label in output")
+	}
+}

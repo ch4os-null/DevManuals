@@ -15,7 +15,7 @@ type seedProduct struct {
 	PriceKobo   int64
 	IsBundle    int
 	FilePath    sql.NullString
-	PageCount   int
+	PageCount   sql.NullInt64
 }
 
 const bundleID = "prod-web-js-5-book-bundle"
@@ -30,7 +30,7 @@ var seedProducts = []seedProduct{
 		PriceKobo:   500000,
 		IsBundle:    0,
 		FilePath:    sql.NullString{String: "html-beginners.pdf", Valid: true},
-		PageCount:   148,
+		PageCount:   sql.NullInt64{Valid: false},
 	},
 	{
 		ID:          "prod-css-beginners",
@@ -41,7 +41,7 @@ var seedProducts = []seedProduct{
 		PriceKobo:   500000,
 		IsBundle:    0,
 		FilePath:    sql.NullString{String: "css-beginners.pdf", Valid: true},
-		PageCount:   172,
+		PageCount:   sql.NullInt64{Valid: false},
 	},
 	{
 		ID:          "prod-javascript-beginners",
@@ -52,7 +52,7 @@ var seedProducts = []seedProduct{
 		PriceKobo:   750000,
 		IsBundle:    0,
 		FilePath:    sql.NullString{String: "javascript-beginners.pdf", Valid: true},
-		PageCount:   236,
+		PageCount:   sql.NullInt64{Valid: false},
 	},
 	{
 		ID:          "prod-typescript-beginners",
@@ -63,7 +63,7 @@ var seedProducts = []seedProduct{
 		PriceKobo:   750000,
 		IsBundle:    0,
 		FilePath:    sql.NullString{String: "typescript-beginners.pdf", Valid: true},
-		PageCount:   204,
+		PageCount:   sql.NullInt64{Valid: false},
 	},
 	{
 		ID:          "prod-nodejs-beginners",
@@ -74,7 +74,7 @@ var seedProducts = []seedProduct{
 		PriceKobo:   750000,
 		IsBundle:    0,
 		FilePath:    sql.NullString{String: "nodejs-beginners.pdf", Valid: true},
-		PageCount:   228,
+		PageCount:   sql.NullInt64{Valid: false},
 	},
 	{
 		ID:          "prod-python-general",
@@ -85,7 +85,7 @@ var seedProducts = []seedProduct{
 		PriceKobo:   750000,
 		IsBundle:    0,
 		FilePath:    sql.NullString{String: "python-general.pdf", Valid: true},
-		PageCount:   244,
+		PageCount:   sql.NullInt64{Valid: false},
 	},
 	{
 		ID:          "prod-python-web-dev",
@@ -96,18 +96,18 @@ var seedProducts = []seedProduct{
 		PriceKobo:   750000,
 		IsBundle:    0,
 		FilePath:    sql.NullString{String: "python-web-dev.pdf", Valid: true},
-		PageCount:   218,
+		PageCount:   sql.NullInt64{Valid: false},
 	},
 	{
 		ID:          bundleID,
 		Slug:        "web-js-5-book-bundle",
 		Title:       "Complete 5-Book Web & JavaScript Bundle",
-		Subtitle:    "HTML, CSS, JavaScript, TypeScript & Node.js — save ₦10,000 today.",
-		Description: "The complete modern web engineering track in one curated digital edition. Includes all five Web & JavaScript manuals — HTML, CSS, JavaScript, TypeScript, and Node.js — with instant individual PDF downloads. (Python manuals are sold separately.)",
+		Subtitle:    "HTML, CSS, JavaScript, TypeScript & Node.js: save ₦10,000 today.",
+		Description: "The complete modern web engineering track in one curated digital edition. Includes all five Web & JavaScript manuals: HTML, CSS, JavaScript, TypeScript, and Node.js, with instant individual PDF downloads. (Python manuals are sold separately.)",
 		PriceKobo:   2250000,
 		IsBundle:    1,
 		FilePath:    sql.NullString{Valid: false},
-		PageCount:   988,
+		PageCount:   sql.NullInt64{Valid: false},
 	},
 }
 

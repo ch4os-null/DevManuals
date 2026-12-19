@@ -102,6 +102,25 @@ func main() {
 	mux.HandleFunc("GET /downloads/{token}", srv.HandleDownload)
 	mux.HandleFunc("GET /health", srv.HandleHealth)
 
+	// Admin authentication routes.
+	mux.HandleFunc("GET /admin/login", srv.HandleAdminLoginPage)
+	mux.HandleFunc("POST /admin/login", srv.HandleAdminLoginSubmit)
+	mux.HandleFunc("POST /admin/logout", srv.HandleAdminLogout)
+
+	// Protected admin dashboard routes.
+	mux.HandleFunc("GET /admin", srv.RequireAdmin(srv.HandleAdminDashboard))
+	mux.HandleFunc("GET /admin/{$}", srv.RequireAdmin(srv.HandleAdminDashboard))
+	mux.HandleFunc("GET /admin/books", srv.RequireAdmin(srv.HandleAdminBooks))
+	mux.HandleFunc("GET /admin/books/new", srv.RequireAdmin(srv.HandleAdminBookNewPage))
+	mux.HandleFunc("POST /admin/books/new", srv.RequireAdmin(srv.HandleAdminBookCreate))
+	mux.HandleFunc("GET /admin/books/{id}/edit", srv.RequireAdmin(srv.HandleAdminBookEditPage))
+	mux.HandleFunc("POST /admin/books/{id}/edit", srv.RequireAdmin(srv.HandleAdminBookUpdate))
+	mux.HandleFunc("POST /admin/books/{id}/upload-pdf", srv.RequireAdmin(srv.HandleAdminBookUploadPDF))
+	mux.HandleFunc("POST /admin/books/{id}/delete", srv.RequireAdmin(srv.HandleAdminBookDelete))
+	mux.HandleFunc("GET /admin/orders", srv.RequireAdmin(srv.HandleAdminOrders))
+	mux.HandleFunc("POST /admin/orders/{id}/resend", srv.RequireAdmin(srv.HandleAdminOrderResend))
+	mux.HandleFunc("POST /admin/tokens/{id}/revoke", srv.RequireAdmin(srv.HandleAdminTokenRevoke))
+
 	httpServer := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           handlers.SecurityHeaders(srv.RequestLogger(mux)),

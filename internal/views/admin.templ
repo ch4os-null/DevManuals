@@ -1,0 +1,681 @@
+package views
+
+import (
+	"fmt"
+	"devmanuals/internal/models"
+)
+
+templ AdminLayout(title string, activeNav string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title } - DevManuals Admin</title>
+			<meta name="robots" content="noindex, nofollow"/>
+			<link rel="preconnect" href="https://fonts.googleapis.com"/>
+			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+			<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+			<link rel="stylesheet" href="/static/css/app.css"/>
+		</head>
+		<body class="bg-[#F8FAFC] text-[#0F172A] font-sans antialiased min-h-screen flex flex-col lg:flex-row">
+			<!-- Dark Navy Sidebar -->
+			<aside class="lg:w-64 lg:min-h-screen bg-[#0D1B2A] text-white border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col shrink-0">
+				<div class="h-16 px-5 flex items-center justify-between border-b border-white/[0.08]">
+					<a href="/admin" class="flex items-center gap-2.5">
+						<span class="w-8 h-8 rounded-lg bg-[#7EE7C6] flex items-center justify-center text-[#0D1B2A] font-mono text-[11px] font-bold">
+							&lt;/&gt;
+						</span>
+						<span class="font-bold tracking-tight text-base">
+							<span class="text-white">Dev</span><span class="text-[#7EE7C6]">Manuals</span>
+						</span>
+					</a>
+					<span class="font-mono text-[10px] uppercase tracking-widest text-slate-400">Admin</span>
+				</div>
+				<nav class="p-4 flex lg:flex-col gap-1.5 overflow-x-auto" aria-label="Admin navigation">
+					<a href="/admin" class={ adminNavClass("overview", activeNav) }>
+						<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+						<span>Overview</span>
+					</a>
+					<a href="/admin/books" class={ adminNavClass("books", activeNav) }>
+						<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+						<span>Catalog</span>
+					</a>
+					<a href="/admin/orders" class={ adminNavClass("orders", activeNav) }>
+						<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+						<span>Orders</span>
+					</a>
+				</nav>
+				<div class="hidden lg:flex mt-auto p-4 border-t border-white/[0.08] flex-col gap-2">
+					<a href="/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg text-xs font-mono text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors flex items-center justify-between">
+						<span>View Storefront</span>
+						<span>-&gt;</span>
+					</a>
+					<form method="POST" action="/admin/logout">
+						<button type="submit" class="w-full px-3.5 py-2 rounded-lg text-xs font-mono text-slate-400 hover:text-red-300 hover:bg-white/[0.06] transition-colors text-left cursor-pointer">
+							Sign out
+						</button>
+					</form>
+				</div>
+			</aside>
+			<!-- Main Content Area -->
+			<div class="flex-1 flex flex-col min-w-0">
+				<header class="lg:hidden bg-white border-b border-[#E2E8F0] px-4 py-2.5 flex items-center justify-between text-xs font-mono">
+					<a href="/" class="text-[#64748B] hover:text-[#0F172A]">View Storefront -&gt;</a>
+					<form method="POST" action="/admin/logout">
+						<button type="submit" class="text-red-700 font-medium">Sign out</button>
+					</form>
+				</header>
+				<main class="flex-1 p-5 sm:p-8 lg:p-10 max-w-6xl w-full mx-auto">
+					{ children... }
+				</main>
+			</div>
+		</body>
+	</html>
+}
+
+templ AdminLoginPage(errorMsg string, configured bool) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>Admin Sign In - DevManuals</title>
+			<meta name="robots" content="noindex, nofollow"/>
+			<link rel="preconnect" href="https://fonts.googleapis.com"/>
+			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+			<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+			<link rel="stylesheet" href="/static/css/app.css"/>
+		</head>
+		<body class="bg-[#0D1B2A] min-h-screen flex items-center justify-center px-4 font-sans antialiased">
+			<div class="w-full max-w-md">
+				<div class="flex items-center justify-center gap-2.5 mb-8">
+					<span class="w-9 h-9 rounded-lg bg-[#7EE7C6] flex items-center justify-center text-[#0D1B2A] font-mono text-xs font-bold">
+						&lt;/&gt;
+					</span>
+					<span class="font-bold tracking-tight text-2xl">
+						<span class="text-white">Dev</span><span class="text-[#7EE7C6]">Manuals</span>
+					</span>
+				</div>
+				<div class="rounded-2xl bg-white border border-[#E2E8F0] p-7 sm:p-8 shadow-2xl shadow-black/40">
+					<div class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">{ "// ADMIN ACCESS" }</div>
+					<h1 class="mt-1.5 text-2xl font-extrabold text-[#0F172A] tracking-tight">Sign in to dashboard</h1>
+					if !configured {
+						<div role="alert" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+							Set <code class="font-mono font-semibold">ADMIN_USERNAME</code> and <code class="font-mono font-semibold">ADMIN_PASSWORD</code> in your <code class="font-mono">.env</code> file to enable admin login.
+						</div>
+					}
+					if errorMsg != "" {
+						<div role="alert" class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+							{ errorMsg }
+						</div>
+					}
+					<form method="POST" action="/admin/login" class="mt-6 space-y-4">
+						<div>
+							<label for="username" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">Username</label>
+							<input
+								id="username"
+								name="username"
+								type="text"
+								required
+								autocomplete="username"
+								class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+							/>
+						</div>
+						<div>
+							<label for="password" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">Password</label>
+							<input
+								id="password"
+								name="password"
+								type="password"
+								required
+								autocomplete="current-password"
+								class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+							/>
+						</div>
+						<button
+							type="submit"
+							class="w-full px-5 py-3 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors cursor-pointer"
+						>
+							Sign in
+						</button>
+					</form>
+				</div>
+				<p class="mt-6 text-center text-xs font-mono text-slate-400">
+					<a href="/" class="hover:text-[#7EE7C6] transition-colors">&lt;- Back to storefront</a>
+				</p>
+			</div>
+		</body>
+	</html>
+}
+
+templ AdminDashboardPage(data AdminDashboardData) {
+	@AdminLayout("Overview", "overview") {
+		<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+			<div>
+				<div class="font-mono text-xs uppercase tracking-[0.14em] text-[#64748B]">{ "// OVERVIEW" }</div>
+				<h1 class="mt-1.5 text-3xl font-extrabold tracking-tight text-[#0F172A]">Store Dashboard</h1>
+			</div>
+			<a
+				href="/admin/books/new"
+				class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors"
+			>
+				<span>+ New Book / Bundle</span>
+			</a>
+		</div>
+		<!-- Summary Cards -->
+		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+			<div class="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+				<div class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Total Revenue</div>
+				<div class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+					{ models.FormatNaira(data.Stats.TotalRevenueKobo) }
+				</div>
+			</div>
+			<div class="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+				<div class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Paid Orders</div>
+				<div class="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-700 tracking-tight">
+					{ fmt.Sprintf("%d", data.Stats.PaidOrders) }
+				</div>
+			</div>
+			<div class="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+				<div class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Pending Orders</div>
+				<div class="mt-2 text-2xl sm:text-3xl font-extrabold text-amber-700 tracking-tight">
+					{ fmt.Sprintf("%d", data.Stats.PendingOrders) }
+				</div>
+			</div>
+			<div class="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+				<div class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Active Products</div>
+				<div class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+					{ fmt.Sprintf("%d", data.Stats.ActiveBooks) }
+				</div>
+			</div>
+		</div>
+		<!-- Recent Orders -->
+		<div class="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+			<div class="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+				<h2 class="font-bold text-[#0F172A]">Recent Orders</h2>
+				<a href="/admin/orders" class="text-xs font-mono font-medium text-[#0D1B2A] hover:underline underline-offset-4">View all -&gt;</a>
+			</div>
+			if len(data.RecentOrders) == 0 {
+				<div class="p-8 text-center text-sm text-[#64748B]">No orders recorded yet.</div>
+			} else {
+				<div class="overflow-x-auto">
+					<table class="w-full text-sm text-left">
+						<thead class="bg-[#F8FAFC] border-b border-[#E2E8F0] font-mono text-[11px] uppercase tracking-wider text-[#64748B]">
+							<tr>
+								<th class="px-6 py-3">Reference</th>
+								<th class="px-6 py-3">Buyer</th>
+								<th class="px-6 py-3">Product</th>
+								<th class="px-6 py-3">Amount</th>
+								<th class="px-6 py-3">Status</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-[#E2E8F0]">
+							for _, row := range data.RecentOrders {
+								<tr class="hover:bg-[#F8FAFC]">
+									<td class="px-6 py-3.5 font-mono text-xs text-[#0F172A] whitespace-nowrap">{ row.Order.PaystackReference }</td>
+									<td class="px-6 py-3.5">
+										<div class="font-semibold text-[#0F172A]">{ row.Order.BuyerName }</div>
+										<div class="text-xs font-mono text-[#64748B]">{ row.Order.BuyerEmail }</div>
+									</td>
+									<td class="px-6 py-3.5 text-[#0F172A]">{ row.ProductTitle }</td>
+									<td class="px-6 py-3.5 font-mono font-semibold text-[#0F172A] whitespace-nowrap">{ row.Order.AmountNaira() }</td>
+									<td class="px-6 py-3.5">
+										<span class={ "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border uppercase " + adminOrderStatusClass(row.Order.Status) }>
+											{ row.Order.Status }
+										</span>
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</div>
+	}
+}
+
+templ AdminBooksPage(data AdminBooksData) {
+	@AdminLayout("Catalog", "books") {
+		<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+			<div>
+				<div class="font-mono text-xs uppercase tracking-[0.14em] text-[#64748B]">{ "// CATALOG MANAGEMENT" }</div>
+				<h1 class="mt-1.5 text-3xl font-extrabold tracking-tight text-[#0F172A]">Books &amp; Bundles</h1>
+			</div>
+			<a
+				href="/admin/books/new"
+				class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors"
+			>
+				<span>+ Add Book / Bundle</span>
+			</a>
+		</div>
+		if data.Notice != "" {
+			<div role="status" class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+				{ data.Notice }
+			</div>
+		}
+		if data.Error != "" {
+			<div role="alert" class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+				{ data.Error }
+			</div>
+		}
+		<div class="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+			<div class="overflow-x-auto">
+				<table class="w-full text-sm text-left">
+					<thead class="bg-[#F8FAFC] border-b border-[#E2E8F0] font-mono text-[11px] uppercase tracking-wider text-[#64748B]">
+						<tr>
+							<th class="px-6 py-3">Title</th>
+							<th class="px-6 py-3">Price</th>
+							<th class="px-6 py-3">Status</th>
+							<th class="px-6 py-3">PDF Status</th>
+							<th class="px-6 py-3">Orders</th>
+							<th class="px-6 py-3 text-right">Actions</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-[#E2E8F0]">
+						for _, row := range data.Rows {
+							<tr class="hover:bg-[#F8FAFC]">
+								<td class="px-6 py-4">
+									<div class="font-bold text-[#0F172A]">{ row.Product.Title }</div>
+									<div class="font-mono text-xs text-[#64748B]">{ row.Product.Slug }</div>
+								</td>
+								<td class="px-6 py-4 font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+									{ row.Product.PriceNaira() }
+								</td>
+								<td class="px-6 py-4 whitespace-nowrap">
+									if row.Product.IsActive {
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+									} else {
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-slate-100 text-slate-600 border border-slate-200">Archived</span>
+									}
+								</td>
+								<td class="px-6 py-4 whitespace-nowrap">
+									if row.Product.IsBundle {
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#DCEEE7] text-[#0D1B2A] border border-[#7EE7C6]">
+											{ fmt.Sprintf("Bundle (%d)", row.BundleSize) }
+										</span>
+									} else if row.PDFExists {
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+											PDF ready
+										</span>
+									} else {
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-50 text-amber-800 border border-amber-200">
+											Missing PDF
+										</span>
+									}
+								</td>
+								<td class="px-6 py-4 font-mono text-xs text-[#64748B]">{ fmt.Sprintf("%d", row.OrderCount) }</td>
+								<td class="px-6 py-4 text-right whitespace-nowrap">
+									<div class="inline-flex items-center gap-2">
+										<a
+											href={ templ.SafeURL("/admin/books/" + row.Product.ID + "/edit") }
+											class="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#0D1B2A] hover:text-white hover:border-[#0D1B2A] text-xs font-semibold text-[#0F172A] transition-colors"
+										>
+											Edit
+										</a>
+										<form method="POST" action={ templ.SafeURL("/admin/books/" + row.Product.ID + "/delete") }>
+											<button
+												type="submit"
+												class="px-3 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-xs font-semibold text-red-700 transition-colors cursor-pointer"
+											>
+												if row.OrderCount > 0 {
+													Archive
+												} else {
+													Delete
+												}
+											</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	}
+}
+
+templ AdminBookFormPage(data AdminBookFormData) {
+	@AdminLayout("Edit Product", "books") {
+		<div class="mb-6">
+			<a href="/admin/books" class="text-xs font-mono text-[#64748B] hover:text-[#0F172A]">&lt;- Back to catalog</a>
+			<h1 class="mt-2 text-3xl font-extrabold tracking-tight text-[#0F172A]">
+				if data.IsNew {
+					New Book or Bundle
+				} else {
+					Edit: { data.Product.Title }
+				}
+			</h1>
+		</div>
+		if data.Notice != "" {
+			<div role="status" class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+				{ data.Notice }
+			</div>
+		}
+		if data.ErrorMsg != "" {
+			<div role="alert" class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+				{ data.ErrorMsg }
+			</div>
+		}
+		<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+			<!-- Main Product Form -->
+			<div class="lg:col-span-8 rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+				<form
+					method="POST"
+					action={ templ.SafeURL(adminBookFormAction(data)) }
+					class="space-y-5"
+				>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+						<div>
+							<label for="title" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">Title</label>
+							<input
+								id="title"
+								name="title"
+								type="text"
+								required
+								value={ data.Product.Title }
+								class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+							/>
+						</div>
+						<div>
+							<label for="slug" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">URL Slug</label>
+							if data.IsNew {
+								<input
+									id="slug"
+									name="slug"
+									type="text"
+									required
+									placeholder="go-beginners"
+									value={ data.Product.Slug }
+									class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-mono text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+								/>
+							} else {
+								<input
+									id="slug"
+									type="text"
+									disabled
+									value={ data.Product.Slug }
+									class="w-full rounded-lg border border-[#E2E8F0] bg-slate-100 px-3.5 py-2.5 text-sm font-mono text-[#64748B]"
+								/>
+							}
+						</div>
+					</div>
+					<div>
+						<label for="subtitle" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">Subtitle</label>
+						<input
+							id="subtitle"
+							name="subtitle"
+							type="text"
+							required
+							value={ data.Product.Subtitle }
+							class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+						/>
+					</div>
+					<div>
+						<label for="description" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">Description</label>
+						<textarea
+							id="description"
+							name="description"
+							rows="4"
+							required
+							class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+						>{ data.Product.Description }</textarea>
+					</div>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+						<div>
+							<label for="price_naira" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">Price (Naira)</label>
+							<input
+								id="price_naira"
+								name="price_naira"
+								type="number"
+								step="0.01"
+								min="1"
+								required
+								value={ adminPriceInputValue(data) }
+								class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-mono text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+							/>
+							<p class="text-[11px] text-[#64748B] mt-1">Stored securely as integer kobo on the server.</p>
+						</div>
+						<div>
+							<label for="page_count" class="block text-xs font-mono uppercase tracking-wider text-[#64748B] mb-1.5">Page Count (optional)</label>
+							<input
+								id="page_count"
+								name="page_count"
+								type="number"
+								min="1"
+								placeholder="Leave blank to hide"
+								value={ pageCountInputVal(data.Product.PageCount) }
+								class="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-mono text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0D1B2A] focus:ring-2 focus:ring-[#7EE7C6]/60"
+							/>
+						</div>
+					</div>
+					<div class="flex flex-wrap items-center gap-6 pt-2">
+						<label class="inline-flex items-center gap-2 text-sm text-[#0F172A] font-medium cursor-pointer">
+							<input type="checkbox" name="is_active" checked?={ data.Product.IsActive } class="w-4 h-4 rounded border-slate-300 accent-[#0D1B2A]"/>
+							<span>Active (visible on storefront)</span>
+						</label>
+						if data.IsNew {
+							<label class="inline-flex items-center gap-2 text-sm text-[#0F172A] font-medium cursor-pointer">
+								<input type="checkbox" name="is_bundle" checked?={ data.Product.IsBundle } class="w-4 h-4 rounded border-slate-300 accent-[#0D1B2A]"/>
+								<span>This item is a bundle</span>
+							</label>
+						}
+					</div>
+					if data.IsNew || data.Product.IsBundle {
+						<div class="pt-4 border-t border-[#E2E8F0]">
+							<div class="text-xs font-mono uppercase tracking-wider text-[#64748B] mb-2">Bundle Items (for bundles only)</div>
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+								for _, b := range data.AllBooks {
+									<label class="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-sm cursor-pointer">
+										<input
+											type="checkbox"
+											name="bundle_book_ids"
+											value={ b.ID }
+											checked?={ data.SelectedBooks[b.ID] }
+											class="w-4 h-4 rounded border-slate-300 accent-[#0D1B2A]"
+										/>
+										<span class="truncate text-[#0F172A]">{ b.Title }</span>
+									</label>
+								}
+							</div>
+						</div>
+					}
+					<div class="pt-4 border-t border-[#E2E8F0] flex items-center gap-3">
+						<button
+							type="submit"
+							class="px-5 py-2.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors cursor-pointer"
+						>
+							if data.IsNew {
+								Create Product
+							} else {
+								Save Changes
+							}
+						</button>
+						<a href="/admin/books" class="px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#64748B] hover:text-[#0F172A]">Cancel</a>
+					</div>
+				</form>
+			</div>
+			<!-- Right Column: PDF Upload (individual books only) -->
+			<div class="lg:col-span-4 space-y-5">
+				if !data.IsNew && !data.Product.IsBundle {
+					<div class="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+						<div class="font-mono text-[11px] uppercase tracking-wider text-[#64748B] mb-2">PDF File</div>
+						if data.PDFExists {
+							<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono text-xs font-medium mb-3">
+								File present: { data.Product.FilePath }
+							</div>
+						} else {
+							<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-mono text-xs font-medium mb-3">
+								Missing from PRIVATE_BOOKS_DIR
+							</div>
+						}
+						<form
+							method="POST"
+							action={ templ.SafeURL("/admin/books/" + data.Product.ID + "/upload-pdf") }
+							enctype="multipart/form-data"
+							class="space-y-3 mt-2"
+						>
+							<input
+								type="file"
+								name="pdf"
+								accept="application/pdf,.pdf"
+								required
+								class="block w-full text-xs text-[#64748B] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-[#E2E8F0] file:bg-[#F8FAFC] file:text-xs file:font-semibold file:text-[#0F172A] hover:file:bg-slate-100"
+							/>
+							<button
+								type="submit"
+								class="w-full px-4 py-2.5 rounded-lg bg-[#0D1B2A] hover:bg-[#132539] text-white font-semibold text-xs transition-colors cursor-pointer"
+							>
+								Upload / Replace PDF
+							</button>
+							<p class="text-[11px] text-[#64748B] leading-relaxed">
+								Verified with <code class="font-mono">%PDF-</code> magic bytes and saved safely inside <code class="font-mono">PRIVATE_BOOKS_DIR</code>.
+							</p>
+						</form>
+					</div>
+				}
+				if !data.IsNew {
+					<div class="rounded-2xl border border-red-200 bg-white p-6">
+						<div class="font-mono text-[11px] uppercase tracking-wider text-red-700 mb-2">Danger Zone</div>
+						<p class="text-xs text-[#64748B] mb-4 leading-relaxed">
+							if data.OrderCount > 0 {
+								This product has { fmt.Sprintf("%d", data.OrderCount) } order(s), so removing it will archive it (set inactive) to preserve order history.
+							} else {
+								This product has no orders yet and will be permanently deleted.
+							}
+						</p>
+						<form method="POST" action={ templ.SafeURL("/admin/books/" + data.Product.ID + "/delete") }>
+							<button
+								type="submit"
+								class="w-full px-4 py-2.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-red-800 font-semibold text-xs transition-colors cursor-pointer"
+							>
+								if data.OrderCount > 0 {
+									Archive Product
+								} else {
+									Delete Product
+								}
+							</button>
+						</form>
+					</div>
+				}
+			</div>
+		</div>
+	}
+}
+
+func adminBookFormAction(data AdminBookFormData) string {
+	if data.IsNew {
+		return "/admin/books/new"
+	}
+	return "/admin/books/" + data.Product.ID + "/edit"
+}
+
+func adminPriceInputValue(data AdminBookFormData) string {
+	if data.Product.PriceKobo <= 0 {
+		return ""
+	}
+	return data.Product.PriceNairaValue()
+}
+
+templ AdminOrdersPage(data AdminOrdersData) {
+	@AdminLayout("Orders", "orders") {
+		<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+			<div>
+				<div class="font-mono text-xs uppercase tracking-[0.14em] text-[#64748B]">{ "// ORDERS & TOKENS" }</div>
+				<h1 class="mt-1.5 text-3xl font-extrabold tracking-tight text-[#0F172A]">Orders</h1>
+			</div>
+			<div class="flex flex-wrap gap-2">
+				for _, tab := range []string{"all", "paid", "pending", "failed"} {
+					if data.StatusFilter == tab {
+						<a href={ templ.SafeURL("/admin/orders?status=" + tab) } class="px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase font-mono bg-[#0F172A] text-white">
+							{ tab }
+						</a>
+					} else {
+						<a href={ templ.SafeURL("/admin/orders?status=" + tab) } class="px-3.5 py-1.5 rounded-full text-xs font-medium uppercase font-mono bg-white text-[#64748B] border border-[#E2E8F0] hover:text-[#0F172A]">
+							{ tab }
+						</a>
+					}
+				}
+			</div>
+		</div>
+		if data.Notice != "" {
+			<div role="status" class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+				{ data.Notice }
+			</div>
+		}
+		if data.Error != "" {
+			<div role="alert" class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+				{ data.Error }
+			</div>
+		}
+		if len(data.Orders) == 0 {
+			<div class="rounded-2xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
+				No orders found for this filter.
+			</div>
+		} else {
+			<div class="space-y-4">
+				for _, row := range data.Orders {
+					<div class="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+						<div class="p-5 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+							<div class="min-w-0">
+								<div class="flex flex-wrap items-center gap-2.5">
+									<span class="font-mono text-xs font-semibold text-[#0F172A]">{ row.Order.PaystackReference }</span>
+									<span class={ "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-medium border uppercase " + adminOrderStatusClass(row.Order.Status) }>
+										{ row.Order.Status }
+									</span>
+								</div>
+								<div class="mt-1.5 font-bold text-[#0F172A]">{ row.ProductTitle }</div>
+								<div class="mt-0.5 text-xs text-[#64748B]">
+									{ row.Order.BuyerName } &middot; <span class="font-mono">{ row.Order.BuyerEmail }</span> &middot; <span class="font-mono font-semibold text-[#0F172A]">{ row.Order.AmountNaira() }</span>
+								</div>
+							</div>
+							if row.Order.Status == models.OrderStatusPaid {
+								<form method="POST" action={ templ.SafeURL("/admin/orders/" + row.Order.ID + "/resend") } class="shrink-0">
+									<button
+										type="submit"
+										class="px-4 py-2 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-xs transition-colors cursor-pointer"
+									>
+										Resend Links
+									</button>
+								</form>
+							}
+						</div>
+						if len(row.Tokens) > 0 {
+							<div class="border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 sm:px-6 py-3">
+								<div class="font-mono text-[10.5px] uppercase tracking-wider text-[#64748B] mb-2">Download Tokens</div>
+								<ul class="space-y-2">
+									for _, tok := range row.Tokens {
+										<li class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+											<div class="min-w-0">
+												<span class="font-semibold text-[#0F172A]">{ tok.ProductTitle }</span>
+												<span class="text-slate-300 mx-1.5">|</span>
+												<span class="font-mono text-[#64748B]">{ fmt.Sprintf("%d/%d used", tok.DownloadCount, tok.MaxDownloads) }</span>
+												<span class="text-slate-300 mx-1.5">|</span>
+												if tok.IsExpired() {
+													<span class="font-mono text-red-600 font-medium">Expired / Revoked</span>
+												} else {
+													<span class="font-mono text-emerald-700">Expires { formatExpiry(tok.ExpiresAt) }</span>
+												}
+											</div>
+											if !tok.IsExpired() {
+												<form method="POST" action={ templ.SafeURL("/admin/tokens/" + tok.ID + "/revoke") }>
+													<button
+														type="submit"
+														class="px-2.5 py-1 rounded border border-red-200 bg-white hover:bg-red-50 text-red-700 font-mono text-[11px] font-medium cursor-pointer"
+													>
+														Revoke
+													</button>
+												</form>
+											}
+										</li>
+									}
+								</ul>
+							</div>
+						}
+					</div>
+				}
+			</div>
+		}
+	}
+}

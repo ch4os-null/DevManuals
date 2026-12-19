@@ -2,6 +2,8 @@ package config
 
 import (
 	"bufio"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -22,6 +24,10 @@ type Config struct {
 	ResendAPIKey    string
 	ResendFromEmail string
 	ResendBaseURL   string
+
+	AdminUsername string
+	AdminPassword string
+	SessionSecret string
 }
 
 // Load reads an optional .env file (without overriding already-set env vars)
@@ -40,6 +46,9 @@ func Load() (*Config, error) {
 		ResendAPIKey:      strings.TrimSpace(os.Getenv("RESEND_API_KEY")),
 		ResendFromEmail:   getEnv("RESEND_FROM_EMAIL", "DevManuals <manuals@devmanuals.dev>"),
 		ResendBaseURL:     strings.TrimRight(getEnv("RESEND_BASE_URL", "https://api.resend.com"), "/"),
+		AdminUsername:     strings.TrimSpace(os.Getenv("ADMIN_USERNAME")),
+		AdminPassword:     os.Getenv("ADMIN_PASSWORD"),
+		SessionSecret:     strings.TrimSpace(os.Getenv("SESSION_SECRET")),
 	}
 
 	absBooksDir, err := filepath.Abs(cfg.PrivateBooksDir)
@@ -48,8 +57,22 @@ func Load() (*Config, error) {
 	}
 	cfg.PrivateBooksDir = absBooksDir
 
-	if cfg.IsProduction() && cfg.PaystackSecretKey == "" {
-		return nil, fmt.Errorf("PAYSTACK_SECRET_KEY must be set in production")
+	if cfg.IsProduction() {
+		if cfg.PaystackSecretKey == "" {
+			return nil, fmt.Errorf("PAYSTACK_SECRET_KEY must be set in production")
+		}
+		if cfg.AdminUsername == "" || cfg.AdminPassword == "" {
+			return nil, fmt.Errorf("ADMIN_USERNAME and ADMIN_PASSWORD must be set in production")
+		}
+		if len(cfg.SessionSecret) < 32 {
+			return nil, fmt.Errorf("SESSION_SECRET must be at least 32 characters in production")
+		}
+	} else if cfg.SessionSecret == "" {
+		// Ephemeral random secret for local development when SESSION_SECRET is unset.
+		b := make([]byte, 32)
+		if _, err := rand.Read(b); err == nil {
+			cfg.SessionSecret = hex.EncodeToString(b)
+		}
 	}
 
 	return cfg, nil
@@ -58,6 +81,11 @@ func Load() (*Config, error) {
 // IsProduction reports whether the server is running in production mode.
 func (c *Config) IsProduction() bool {
 	return strings.EqualFold(c.Env, "production") || strings.EqualFold(c.Env, "prod")
+}
+
+// IsHTTPS reports whether APP_URL uses HTTPS (used for Secure cookie flag).
+func (c *Config) IsHTTPS() bool {
+	return strings.HasPrefix(strings.ToLower(c.AppURL), "https://")
 }
 
 func getEnv(key, fallback string) string {

@@ -1,4 +1,4 @@
-# DevManuals — Caddy Reverse Proxy Configuration (Linux VPS)
+# DevManuals - Caddy Reverse Proxy Configuration (Linux VPS)
 # Replace manuals.yourdomain.com with your real domain.
 # Caddy automatically provisions and renews Let's Encrypt TLS certificates.
 

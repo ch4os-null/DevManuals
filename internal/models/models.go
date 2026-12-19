@@ -16,7 +16,7 @@ type Product struct {
 	PriceKobo   int64
 	IsBundle    bool
 	FilePath    string // Empty for bundles
-	PageCount   int
+	PageCount   *int   // Nullable; omitted in UI when nil or <= 0
 	IsActive    bool
 	CreatedAt   time.Time
 }
@@ -24,6 +24,21 @@ type Product struct {
 // PriceNaira formats the product price in Nigerian Naira (e.g. "₦5,000").
 func (p Product) PriceNaira() string {
 	return FormatNaira(p.PriceKobo)
+}
+
+// PriceNairaValue returns the whole/decimal Naira value for form inputs.
+func (p Product) PriceNairaValue() string {
+	naira := p.PriceKobo / 100
+	rem := p.PriceKobo % 100
+	if rem == 0 {
+		return fmt.Sprintf("%d", naira)
+	}
+	return fmt.Sprintf("%d.%02d", naira, rem)
+}
+
+// HasPageCount reports whether a positive page count is set.
+func (p Product) HasPageCount() bool {
+	return p.PageCount != nil && *p.PageCount > 0
 }
 
 // FormatNaira converts an integer amount in kobo to a formatted Naira string.
@@ -108,14 +123,20 @@ type DownloadToken struct {
 
 // DownloadLink combines a download token with its product metadata for UI and email rendering.
 type DownloadLink struct {
+	ID            string
 	ProductTitle  string
 	ProductSlug   string
-	PageCount     int
+	PageCount     *int
 	Token         string
 	URL           string
 	MaxDownloads  int
 	DownloadCount int
 	ExpiresAt     time.Time
+}
+
+// HasPageCount reports whether a positive page count is set.
+func (d DownloadLink) HasPageCount() bool {
+	return d.PageCount != nil && *d.PageCount > 0
 }
 
 // RemainingDownloads returns how many downloads remain on this token.
@@ -130,6 +151,30 @@ func (d DownloadLink) RemainingDownloads() int {
 // IsExpired reports whether the token is past its expiry time.
 func (d DownloadLink) IsExpired() bool {
 	return !time.Now().UTC().Before(d.ExpiresAt.UTC())
+}
+
+// AdminDashboardStats holds summary metrics for GET /admin.
+type AdminDashboardStats struct {
+	TotalRevenueKobo int64
+	PaidOrders       int
+	PendingOrders    int
+	ActiveBooks      int
+}
+
+// AdminOrderRow combines an order with its product title and tokens for admin views.
+type AdminOrderRow struct {
+	Order        Order
+	ProductTitle string
+	ProductSlug  string
+	Tokens       []DownloadLink
+}
+
+// AdminProductRow combines a product with PDF presence and order count for /admin/books.
+type AdminProductRow struct {
+	Product    Product
+	PDFExists  bool
+	OrderCount int
+	BundleSize int
 }
 
 // BookMeta holds non-schema editorial presentation data for each catalog slug.
@@ -225,7 +270,7 @@ var catalogMeta = map[string]BookMeta{
 		Badge:       "Type Safety",
 		AccentColor: "#60A5FA",
 		CoverCode:   "TS",
-		Level:       "Beginner–Intermediate",
+		Level:       "Beginner-Intermediate",
 		Highlights: []string{
 			"Gradual typing mental models, strict mode, and compiler configuration",
 			"Interfaces, type aliases, union types, and discriminated unions",
@@ -249,7 +294,7 @@ var catalogMeta = map[string]BookMeta{
 		Badge:       "Backend",
 		AccentColor: "#34D399",
 		CoverCode:   "NODE",
-		Level:       "Beginner–Intermediate",
+		Level:       "Beginner-Intermediate",
 		Highlights: []string{
 			"Understanding the Node.js runtime, event loop, streams, and file I/O",
 			"Designing RESTful HTTP servers, routing, middleware, and validation",
@@ -297,7 +342,7 @@ var catalogMeta = map[string]BookMeta{
 		Badge:       "Web Backend",
 		AccentColor: "#2DD4BF",
 		CoverCode:   "PYWEB",
-		Level:       "Beginner–Intermediate",
+		Level:       "Beginner-Intermediate",
 		Highlights: []string{
 			"HTTP fundamentals, request/response lifecycles, and routing in Python",
 			"Building fast, type-hinted APIs and server-rendered pages",
@@ -320,7 +365,7 @@ var catalogMeta = map[string]BookMeta{
 		Edition:     "5-Book Set",
 		Badge:       "Best Value · Save ₦10,000",
 		AccentColor: "#10B981",
-		CoverCode:   "5×",
+		CoverCode:   "5x",
 		Level:       "Beginner to Backend",
 		Highlights: []string{
 			"All 5 Web & JavaScript manuals in crisp, DRM-free PDF format",

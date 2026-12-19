@@ -83,15 +83,16 @@ func (s *Server) HandlePaystackWebhook(w http.ResponseWriter, r *http.Request) {
 	var order models.Order
 	var product models.Product
 	var isBundle int
+	var pageCount sql.NullInt64
 	err = tx.QueryRowContext(ctx, `
 		SELECT o.id, o.paystack_reference, o.product_id, o.buyer_name, o.buyer_email, o.amount_kobo, o.status,
-		       p.id, p.slug, p.title, p.is_bundle, COALESCE(p.page_count, 0)
+		       p.id, p.slug, p.title, p.is_bundle, p.page_count
 		FROM orders o
 		JOIN products p ON p.id = o.product_id
 		WHERE o.paystack_reference = ?
 	`, ref).Scan(
 		&order.ID, &order.PaystackReference, &order.ProductID, &order.BuyerName, &order.BuyerEmail, &order.AmountKobo, &order.Status,
-		&product.ID, &product.Slug, &product.Title, &isBundle, &product.PageCount,
+		&product.ID, &product.Slug, &product.Title, &isBundle, &pageCount,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -105,6 +106,10 @@ func (s *Server) HandlePaystackWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	product.IsBundle = isBundle == 1
+	if pageCount.Valid && pageCount.Int64 > 0 {
+		v := int(pageCount.Int64)
+		product.PageCount = &v
+	}
 
 	// Idempotent: if order is already paid, return 200 immediately.
 	if order.Status == models.OrderStatusPaid {

@@ -31,9 +31,9 @@
 
   <text x="50" y="294" fill="#f8fafc" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="33" font-weight="800" letter-spacing="-1">JavaScript</text>
   <text x="50" y="324" fill="#cbd5e1" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="20" font-weight="500">for Beginners</text>
-  <text x="50" y="350" fill="#94a3b8" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9.5" letter-spacing="0.6">ES2024+ · DOM &amp; ASYNC</text>
+  <text x="50" y="350" fill="#94a3b8" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9.5" letter-spacing="0.6">ES2024+ Â· DOM &amp; ASYNC</text>
 
   <line x1="50" y1="366" x2="274" y2="366" stroke="#ffffff" stroke-opacity="0.1"/>
   <text x="50" y="382" fill="#64748b" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9" letter-spacing="1.2">EDITION 04 / DM</text>
-  <text x="274" y="382" text-anchor="end" fill="#fde047" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9">236 PP</text>
+  <text x="274" y="382" text-anchor="end" fill="#fde047" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9">PDF</text>
 </svg>

@@ -66,7 +66,7 @@ func SuccessPage(data SuccessPageData) templ.Component {
 			return nil
 		})
 		templ_7745c5c3_Err = Layout(
-			"Order Confirmation — DevManuals",
+			"Order Confirmation - DevManuals",
 			"Download your DevManuals PDF manuals.",
 			"/order/success",
 		).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)

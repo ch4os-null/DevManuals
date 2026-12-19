@@ -134,7 +134,7 @@ func buildDownloadEmailText(buyerName, reference, productTitle string, amountKob
 			l.ProductTitle, l.URL, l.ExpiresAt.UTC().Format("2006-01-02 15:04 UTC"), l.MaxDownloads))
 	}
 	b.WriteString("\nNeed fresh links later? Visit your bookstore's Resend Link page and enter your email and order reference.\n")
-	b.WriteString("\n— DevManuals\n")
+	b.WriteString("\n- DevManuals\n")
 	return b.String()
 }
 

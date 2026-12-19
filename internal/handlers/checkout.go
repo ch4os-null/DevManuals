@@ -228,23 +228,28 @@ func (s *Server) tryIssueResendTokens(ctx context.Context, email, reference stri
 	var order models.Order
 	var product models.Product
 	var isBundle int
+	var pageCount sql.NullInt64
 	err = tx.QueryRowContext(ctx, `
 		SELECT o.id, o.paystack_reference, o.product_id, o.buyer_name, o.buyer_email, o.amount_kobo, o.status,
-		       p.id, p.slug, p.title, p.is_bundle, COALESCE(p.page_count, 0)
+		       p.id, p.slug, p.title, p.is_bundle, p.page_count
 		FROM orders o
 		JOIN products p ON p.id = o.product_id
 		WHERE lower(o.buyer_email) = ? AND o.paystack_reference = ? AND o.status = 'paid'
 	`, email, reference).Scan(
 		&order.ID, &order.PaystackReference, &order.ProductID, &order.BuyerName, &order.BuyerEmail, &order.AmountKobo, &order.Status,
-		&product.ID, &product.Slug, &product.Title, &isBundle, &product.PageCount,
+		&product.ID, &product.Slug, &product.Title, &isBundle, &pageCount,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil // No matching paid order — silently return generic message.
+			return nil // No matching paid order: silently return generic message.
 		}
 		return fmt.Errorf("query matching order: %w", err)
 	}
 	product.IsBundle = isBundle == 1
+	if pageCount.Valid && pageCount.Int64 > 0 {
+		v := int(pageCount.Int64)
+		product.PageCount = &v
+	}
 
 	// Fresh tokens: valid 24h, max 3 downloads.
 	links, err := s.mintTokensTx(ctx, tx, order.ID, &product, 24*time.Hour, 3)

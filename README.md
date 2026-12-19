@@ -2,7 +2,7 @@
 
 A security-first digital bookstore for focused PDF programming manuals built with **Go 1.22+**, **Templ**, **HTMX**, **Tailwind CSS**, and pure-Go **SQLite** (`modernc.org/sqlite`, WAL mode, zero CGO).
 
-Designed for native single-binary deployment behind **Caddy** and **systemd** on a Linux VPS — no Docker required.
+Designed for native single-binary deployment behind **Caddy** and **systemd** on a Linux VPS, with no Docker required.
 
 ## Features
 
@@ -13,6 +13,7 @@ Designed for native single-binary deployment behind **Caddy** and **systemd** on
 - **Self-service link recovery**: `GET/POST /resend-link` issues fresh 24h tokens (max 3 downloads) for matching paid orders and always returns a generic confirmation message to prevent enumeration.
 - **Protected PDF streaming**: `GET /downloads/{token}` verifies token validity, expiry, and download limit inside a transaction, blocks path traversal and symlink escapes strictly outside `PRIVATE_BOOKS_DIR`, increments `download_count`, and streams the PDF with `Cache-Control: no-store`.
 - **Resend transactional email** with automatic stdout/console fallback when `RESEND_API_KEY` is empty.
+- **Admin Dashboard (`/admin`)**: session-authenticated panel (HMAC-signed `HttpOnly`, `SameSite=Lax` cookie, constant-time credential verification) to view revenue/order stats, create/edit/archive/delete books and bundles, upload/replace PDFs with `%PDF-` magic-byte checks, filter orders, manually resend links, and revoke leaked download tokens.
 
 ## Catalog Seed (Idempotent)
 
@@ -29,7 +30,7 @@ Designed for native single-binary deployment behind **Caddy** and **systemd** on
 
 ## Quick Start (Local Development)
 
-1. Copy `.env.example` to `.env` and fill in your Paystack test secret key:
+1. Copy `.env.example` to `.env` and fill in your Paystack test secret key, plus `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `SESSION_SECRET` for the `/admin` dashboard:
    ```bash
    cp .env.example .env
    ```

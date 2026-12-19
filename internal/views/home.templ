@@ -2,32 +2,40 @@ package views
 
 templ HomePage(data HomePageData) {
 	@Layout(
-		"DevManuals — Read better. Build better.",
+		"DevManuals - Read better. Build better.",
 		"Practical programming books for curious developers. Instant DRM-free PDF editions for HTML, CSS, JavaScript, TypeScript, Node.js, and Python.",
 		"/",
 	) {
-		<!-- Dark Navy Hero Section -->
-		<section class="relative bg-[#0D1B2A] text-white overflow-hidden">
-			<div class="absolute inset-0 hero-grid pointer-events-none"></div>
-			<div class="absolute inset-0 hero-glow pointer-events-none"></div>
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 relative">
+		<!-- Full-Screen Dark Hero with Developer Background Photo -->
+		<section class="relative min-h-[calc(100vh-4rem)] flex items-center overflow-hidden bg-[#0D1B2A] text-white">
+			<!-- Full-bleed coding workspace photo -->
+			<div
+				class="absolute inset-0 bg-cover bg-center bg-no-repeat scale-[1.01]"
+				style="background-image: url('/static/images/hero-dev.jpg');"
+				aria-hidden="true"
+			></div>
+			<!-- Dark slate + navy gradient overlay for crisp text readability -->
+			<div class="absolute inset-0 bg-slate-950/75" aria-hidden="true"></div>
+			<div class="absolute inset-0 bg-gradient-to-b from-[#0D1B2A]/45 via-[#0D1B2A]/35 to-[#0D1B2A]" aria-hidden="true"></div>
+			<div class="absolute inset-0 hero-glow pointer-events-none" aria-hidden="true"></div>
+			<div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20 relative">
 				<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
 					<!-- Left Column: Editorial Headline -->
 					<div class="lg:col-span-6">
 						<div class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#7EE7C6]">
-							&mdash; THE DEVELOPER&rsquo;S BOOKSHELF
+							- THE DEVELOPER&rsquo;S BOOKSHELF
 						</div>
 						<h1 class="mt-5 text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-[-0.035em] leading-[1.02]">
 							<span class="block text-white">Read better.</span>
 							<span class="block text-[#7EE7C6]">Build better.</span>
 						</h1>
-						<p class="mt-6 text-lg text-slate-300 leading-relaxed max-w-xl">
+						<p class="mt-6 text-lg text-slate-200 leading-relaxed max-w-xl">
 							Practical programming books for curious developers. Learn a new language, sharpen your skills, and write code you&rsquo;re proud of.
 						</p>
 						<div class="mt-9 flex flex-wrap items-center gap-4">
 							<a
 								href="#catalog"
-								class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors shadow-lg shadow-black/25"
+								class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors shadow-lg shadow-black/30"
 							>
 								<span>Explore the catalog</span>
 								<svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -37,7 +45,7 @@ templ HomePage(data HomePageData) {
 							if data.Bundle != nil && data.SavingsKobo > 0 {
 								<a
 									href={ templ.SafeURL("/books/" + data.Bundle.Slug) }
-									class="inline-flex items-center gap-2 px-4 py-3.5 rounded-lg text-sm font-medium text-slate-200 hover:text-white border border-white/15 hover:border-white/30 transition-colors"
+									class="inline-flex items-center gap-2 px-4 py-3.5 rounded-lg text-sm font-medium text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 hover:border-white/35 transition-colors backdrop-blur-xs"
 								>
 									<span>5-Book Bundle</span>
 									<span class="font-mono text-xs text-[#7EE7C6]">&middot; { data.Bundle.PriceNaira() }</span>
@@ -47,12 +55,11 @@ templ HomePage(data HomePageData) {
 					</div>
 					<!-- Right Column: 3 Fanned 3D Hardcover Books + Blueprint Crosshairs -->
 					<div class="lg:col-span-6 relative flex items-center justify-center min-h-[340px] sm:min-h-[400px]">
-						<!-- Subtle + Blueprint Crosshairs -->
-						<span class="absolute top-6 left-8 font-mono text-sm text-[#7EE7C6]/35 select-none" aria-hidden="true">+</span>
-						<span class="absolute top-12 right-12 font-mono text-sm text-white/25 select-none" aria-hidden="true">+</span>
-						<span class="absolute bottom-14 left-12 font-mono text-sm text-white/20 select-none" aria-hidden="true">+</span>
-						<span class="absolute top-1/2 left-4 font-mono text-xs text-white/20 select-none" aria-hidden="true">+</span>
-						<span class="absolute top-1/3 right-4 font-mono text-xs text-[#7EE7C6]/30 select-none" aria-hidden="true">+</span>
+						<span class="absolute top-6 left-8 font-mono text-sm text-[#7EE7C6]/45 select-none" aria-hidden="true">+</span>
+						<span class="absolute top-12 right-12 font-mono text-sm text-white/30 select-none" aria-hidden="true">+</span>
+						<span class="absolute bottom-14 left-12 font-mono text-sm text-white/25 select-none" aria-hidden="true">+</span>
+						<span class="absolute top-1/2 left-4 font-mono text-xs text-white/25 select-none" aria-hidden="true">+</span>
+						<span class="absolute top-1/3 right-4 font-mono text-xs text-[#7EE7C6]/35 select-none" aria-hidden="true">+</span>
 						<!-- Fanned Stack -->
 						<div class="relative w-full max-w-[460px] h-[300px] sm:h-[340px] flex items-center justify-center">
 							<!-- Left: TypeScript -->
@@ -80,9 +87,8 @@ templ HomePage(data HomePageData) {
 								<img src="/static/images/cover-javascript-beginners.svg" alt="JavaScript for Beginners" class="w-full h-auto block"/>
 							</a>
 						</div>
-						<!-- Bottom-right Monospace Caption -->
-						<div class="absolute bottom-2 right-4 sm:right-8 font-mono text-[10.5px] tracking-[0.22em] text-slate-400 uppercase flex items-center gap-2">
-							<span class="w-6 h-px bg-[#7EE7C6]/50"></span>
+						<div class="absolute bottom-2 right-4 sm:right-8 font-mono text-[10.5px] tracking-[0.22em] text-slate-300 uppercase flex items-center gap-2">
+							<span class="w-6 h-px bg-[#7EE7C6]/60"></span>
 							THE STACK
 						</div>
 					</div>

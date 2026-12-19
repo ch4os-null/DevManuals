@@ -240,8 +240,10 @@ templ OrderStatusPanel(data SuccessPageData) {
 								<div class="min-w-0">
 									<div class="font-bold text-[#0F172A] text-base">{ link.ProductTitle }</div>
 									<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-[#64748B] mt-1">
-										<span>{ fmt.Sprintf("%d pages", link.PageCount) }</span>
-										<span class="text-slate-300">&middot;</span>
+										if link.HasPageCount() {
+											<span>{ fmt.Sprintf("%d pages", *link.PageCount) }</span>
+											<span class="text-slate-300">&middot;</span>
+										}
 										<span>{ fmt.Sprintf("%d of %d downloads left", link.RemainingDownloads(), link.MaxDownloads) }</span>
 										<span class="text-slate-300">&middot;</span>
 										<span>Expires { formatExpiry(link.ExpiresAt) }</span>
@@ -299,7 +301,7 @@ templ OrderStatusPanel(data SuccessPageData) {
 			<p class="text-sm text-[#64748B] mt-2 max-w-md mx-auto leading-relaxed">
 				We are verifying webhook confirmation for
 				<span class="font-mono text-[#0F172A] font-medium">{ data.Order.PaystackReference }</span>.
-				This page updates automatically every 2 seconds — your download buttons will appear here the moment payment clears.
+				This page updates automatically every 2 seconds: your download buttons will appear here the moment payment clears.
 			</p>
 			<div class="mt-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]">
 				<span class="w-2 h-2 rounded-full bg-[#7EE7C6] animate-pulse"></span>

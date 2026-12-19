@@ -66,7 +66,7 @@ func ResendPage(data ResendPageData) templ.Component {
 			return nil
 		})
 		templ_7745c5c3_Err = Layout(
-			"Resend Download Link — DevManuals",
+			"Resend Download Link - DevManuals",
 			"Recover fresh download links for your DevManuals purchase.",
 			"/resend-link",
 		).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)

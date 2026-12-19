@@ -27,7 +27,7 @@
 
 /* Dark hero radial teal glow */
 .hero-glow {
-  background-image: radial-gradient(circle at 72% 48%, rgba(126, 231, 198, 0.16), rgba(13, 27, 42, 0) 58%);
+  background-image: radial-gradient(circle at 72% 48%, rgba(126, 231, 198, 0.14), rgba(13, 27, 42, 0) 58%);
 }
 
 /* Realistic subtle hardcover book elevation */
@@ -43,14 +43,6 @@
     -14px 24px 48px -12px rgba(2, 8, 18, 0.65),
     -3px 6px 16px -2px rgba(2, 8, 18, 0.45),
     inset 4px 0 0 rgba(255, 255, 255, 0.1);
-}
-
-/* Subtle hero blueprint dot field */
-.hero-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 40px 40px;
 }
 
 /* HTMX loading indicator behavior */
