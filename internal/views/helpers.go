@@ -42,7 +42,7 @@ type BookPageData struct {
 	Product     models.Product
 	Meta        models.BookMeta
 	BundleBooks []models.Product // Populated when viewing the bundle page
-	BundleRef   *models.Product  // Upsell reference to the 5-book bundle for Web & JS books
+	BundleRef   *models.Product  // Upsell reference to the 5-in-1 bundle for Web & JS books
 	SavingsKobo int64
 }
 
@@ -77,21 +77,21 @@ func formatExpiry(t time.Time) string {
 // Complete literal Tailwind class names are used so Tailwind's static scanner keeps them.
 func cardStageBg(slug string) string {
 	switch slug {
-	case "web-js-5-book-bundle":
+	case "web-development-fundamentals-5-in-1-edition":
 		return "bg-[#DCEEE7]" // sage
-	case "html-beginners":
+	case "html-for-beginners":
 		return "bg-[#FBF1DC]" // warm amber
-	case "css-beginners":
+	case "css-for-beginners":
 		return "bg-[#E4EFFB]" // soft blue
-	case "javascript-beginners":
+	case "javascript-for-web-development":
 		return "bg-[#FDECE2]" // peach
-	case "typescript-beginners":
+	case "typescript-for-beginners":
 		return "bg-[#ECE8FC]" // lavender
-	case "nodejs-beginners":
+	case "nodejs-for-beginners":
 		return "bg-[#E0F5EE]" // mint
-	case "python-general":
+	case "general-python-for-programming":
 		return "bg-[#FBE9EE]" // soft rose
-	case "python-web-dev":
+	case "python-for-web-development":
 		return "bg-[#E1F3F8]" // cyan
 	default:
 		return "bg-slate-100"
@@ -101,21 +101,21 @@ func cardStageBg(slug string) string {
 // cardEditionCode returns the bottom-right monospace edition code (01 / DM .. 08 / DM).
 func cardEditionCode(slug string) string {
 	switch slug {
-	case "web-js-5-book-bundle":
+	case "web-development-fundamentals-5-in-1-edition":
 		return "01 / DM"
-	case "html-beginners":
+	case "html-for-beginners":
 		return "02 / DM"
-	case "css-beginners":
+	case "css-for-beginners":
 		return "03 / DM"
-	case "javascript-beginners":
+	case "javascript-for-web-development":
 		return "04 / DM"
-	case "typescript-beginners":
+	case "typescript-for-beginners":
 		return "05 / DM"
-	case "nodejs-beginners":
+	case "nodejs-for-beginners":
 		return "06 / DM"
-	case "python-general":
+	case "general-python-for-programming":
 		return "07 / DM"
-	case "python-web-dev":
+	case "python-for-web-development":
 		return "08 / DM"
 	default:
 		return "DM"
@@ -125,21 +125,21 @@ func cardEditionCode(slug string) string {
 // cardMetaLabel returns the monospace uppercase meta line shown above each card title.
 func cardMetaLabel(slug string) string {
 	switch slug {
-	case "web-js-5-book-bundle":
-		return "5-BOOK BUNDLE / PDF"
-	case "html-beginners":
+	case "web-development-fundamentals-5-in-1-edition":
+		return "5-IN-1 EDITION / PDF"
+	case "html-for-beginners":
 		return "HTML / PDF"
-	case "css-beginners":
+	case "css-for-beginners":
 		return "CSS / PDF"
-	case "javascript-beginners":
+	case "javascript-for-web-development":
 		return "JAVASCRIPT / PDF"
-	case "typescript-beginners":
+	case "typescript-for-beginners":
 		return "TYPESCRIPT / PDF"
-	case "nodejs-beginners":
+	case "nodejs-for-beginners":
 		return "NODE.JS / PDF"
-	case "python-general":
+	case "general-python-for-programming":
 		return "PYTHON / PDF"
-	case "python-web-dev":
+	case "python-for-web-development":
 		return "PYTHON WEB / PDF"
 	default:
 		return "MANUAL / PDF"
@@ -149,11 +149,11 @@ func cardMetaLabel(slug string) string {
 // cardCoverTilt applies subtle alternating editorial book tilts on the pastel card stage.
 func cardCoverTilt(slug string) string {
 	switch slug {
-	case "web-js-5-book-bundle", "javascript-beginners", "python-general":
+	case "web-development-fundamentals-5-in-1-edition", "javascript-for-web-development", "general-python-for-programming":
 		return "-rotate-2 group-hover:rotate-0"
-	case "html-beginners", "typescript-beginners", "python-web-dev":
+	case "html-for-beginners", "typescript-for-beginners", "python-for-web-development":
 		return "rotate-2 group-hover:rotate-0"
-	case "css-beginners", "nodejs-beginners":
+	case "css-for-beginners", "nodejs-for-beginners":
 		return "-rotate-1 group-hover:rotate-0"
 	default:
 		return "rotate-0"
@@ -163,19 +163,19 @@ func cardCoverTilt(slug string) string {
 // accentBadgeClasses returns light-theme badge classes for secondary pages (/books/{slug}).
 func accentBadgeClasses(slug string) string {
 	switch slug {
-	case "html-beginners":
+	case "html-for-beginners":
 		return "bg-orange-50 text-orange-700 border-orange-200"
-	case "css-beginners":
+	case "css-for-beginners":
 		return "bg-blue-50 text-blue-700 border-blue-200"
-	case "javascript-beginners":
+	case "javascript-for-web-development":
 		return "bg-amber-50 text-amber-800 border-amber-200"
-	case "typescript-beginners":
+	case "typescript-for-beginners":
 		return "bg-violet-50 text-violet-700 border-violet-200"
-	case "nodejs-beginners":
+	case "nodejs-for-beginners":
 		return "bg-emerald-50 text-emerald-800 border-emerald-200"
-	case "python-general":
+	case "general-python-for-programming":
 		return "bg-rose-50 text-rose-700 border-rose-200"
-	case "python-web-dev":
+	case "python-for-web-development":
 		return "bg-cyan-50 text-cyan-800 border-cyan-200"
 	default:
 		return "bg-[#7EE7C6]/25 text-[#0D1B2A] border-[#7EE7C6]/70"
@@ -184,7 +184,7 @@ func accentBadgeClasses(slug string) string {
 
 func isWebJSBook(slug string) bool {
 	switch slug {
-	case "html-beginners", "css-beginners", "javascript-beginners", "typescript-beginners", "nodejs-beginners":
+	case "html-for-beginners", "css-for-beginners", "javascript-for-web-development", "typescript-for-beginners", "nodejs-for-beginners":
 		return true
 	default:
 		return false

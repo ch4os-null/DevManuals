@@ -191,7 +191,7 @@ type BookMeta struct {
 }
 
 var catalogMeta = map[string]BookMeta{
-	"html-beginners": {
+	"html-for-beginners": {
 		Track:       "web-js",
 		TrackLabel:  "Web & JS Track",
 		Edition:     "Vol. 01",
@@ -216,7 +216,7 @@ var catalogMeta = map[string]BookMeta{
 			"07. Accessibility Essentials, ARIA Basics, and SEO Metadata",
 		},
 	},
-	"css-beginners": {
+	"css-for-beginners": {
 		Track:       "web-js",
 		TrackLabel:  "Web & JS Track",
 		Edition:     "Vol. 02",
@@ -241,7 +241,7 @@ var catalogMeta = map[string]BookMeta{
 			"07. Transitions, Focus States, and Stylesheet Organization",
 		},
 	},
-	"javascript-beginners": {
+	"javascript-for-web-development": {
 		Track:       "web-js",
 		TrackLabel:  "Web & JS Track",
 		Edition:     "Vol. 03",
@@ -266,7 +266,7 @@ var catalogMeta = map[string]BookMeta{
 			"07. ES Modules, Debugging, and Practical Browser State",
 		},
 	},
-	"typescript-beginners": {
+	"typescript-for-beginners": {
 		Track:       "web-js",
 		TrackLabel:  "Web & JS Track",
 		Edition:     "Vol. 04",
@@ -291,7 +291,7 @@ var catalogMeta = map[string]BookMeta{
 			"07. Structuring Safe TypeScript Builds and Refactoring",
 		},
 	},
-	"nodejs-beginners": {
+	"nodejs-for-beginners": {
 		Track:       "web-js",
 		TrackLabel:  "Web & JS Track",
 		Edition:     "Vol. 05",
@@ -316,7 +316,7 @@ var catalogMeta = map[string]BookMeta{
 			"07. Testing, Graceful Shutdown, and Linux VPS Deployment",
 		},
 	},
-	"python-general": {
+	"general-python-for-programming": {
 		Track:       "python",
 		TrackLabel:  "Python Track",
 		Edition:     "Vol. 01",
@@ -341,7 +341,7 @@ var catalogMeta = map[string]BookMeta{
 			"07. Logging, CLI Tools, and Automated Testing with pytest",
 		},
 	},
-	"python-web-dev": {
+	"python-for-web-development": {
 		Track:       "python",
 		TrackLabel:  "Python Track",
 		Edition:     "Vol. 02",
@@ -366,25 +366,25 @@ var catalogMeta = map[string]BookMeta{
 			"07. Production Deployment, Reverse Proxies, and Monitoring",
 		},
 	},
-	"web-js-5-book-bundle": {
+	"web-development-fundamentals-5-in-1-edition": {
 		Track:       "bundle",
 		TrackLabel:  "Complete Track",
-		Edition:     "5-Book Set",
+		Edition:     "5-in-1 Set",
 		Badge:       "Best Value · Save ₦10,000",
 		AccentColor: "#10B981",
 		CoverCode:   "5x",
 		Level:       "Beginner to Backend",
 		Highlights: []string{
-			"All 5 Web & JavaScript manuals in crisp, DRM-free PDF format",
+			"All 5 Web Development manuals combined in one crisp, DRM-free PDF",
 			"HTML, CSS, JavaScript, TypeScript, and Node.js in one cohesive path",
 			"Save ₦10,000 compared to buying each manual separately (₦32,500 value)",
-			"Instant individual download links issued immediately after payment",
+			"Instant download link issued immediately after payment",
 			"Self-service link recovery whenever you need a fresh download token",
 		},
 		Chapters: []string{
 			"Track 01: HTML for Beginners - Semantic markup, forms, media, and accessibility",
 			"Track 02: CSS for Beginners - Flexbox, Grid, custom properties, and responsive layouts",
-			"Track 03: JavaScript for Beginners - Core syntax, DOM events, Promises, and async APIs",
+			"Track 03: JavaScript for Web Development - Core syntax, DOM events, Promises, and async APIs",
 			"Track 04: TypeScript for Beginners - Strict typing, narrowing, generics, and safe builds",
 			"Track 05: Node.js for Beginners - HTTP servers, streams, SQL persistence, and deployment",
 		},

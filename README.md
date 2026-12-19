@@ -19,14 +19,14 @@ Designed for native single-binary deployment behind **Caddy** and **systemd** on
 
 | Slug | Title | Price | Track |
 | --- | --- | --- | --- |
-| `html-beginners` | HTML for Beginners | ₦5,000 | Web & JS |
-| `css-beginners` | CSS for Beginners | ₦5,000 | Web & JS |
-| `javascript-beginners` | JavaScript for Beginners | ₦7,500 | Web & JS |
-| `typescript-beginners` | TypeScript for Beginners | ₦7,500 | Web & JS |
-| `nodejs-beginners` | Node.js for Beginners | ₦7,500 | Web & JS |
-| `python-general` | General Python for Programming | ₦7,500 | Python |
-| `python-web-dev` | Python for Web Development | ₦7,500 | Python |
-| `web-js-5-book-bundle` | Complete 5-Book Web & JavaScript Bundle | ₦22,500 | Bundle (save ₦10,000; NO Python) |
+| `html-for-beginners` | HTML for Beginners | ₦5,000 | Web & JS |
+| `css-for-beginners` | CSS for Beginners | ₦5,000 | Web & JS |
+| `javascript-for-web-development` | JavaScript for Web Development | ₦7,500 | Web & JS |
+| `nodejs-for-beginners` | Node.js for Beginners | ₦7,500 | Web & JS |
+| `typescript-for-beginners` | TypeScript for Beginners | ₦7,500 | Web & JS |
+| `general-python-for-programming` | General Python for Programming | ₦7,500 | Python |
+| `python-for-web-development` | Python for Web Development | ₦7,500 | Python |
+| `web-development-fundamentals-5-in-1-edition` | DevManuals 5-in-1 Combined Complete Edition: Web Development Fundamentals | ₦22,500 | Bundle (save ₦10,000; NO Python) |
 
 ## Quick Start (Local Development)
 
@@ -34,7 +34,7 @@ Designed for native single-binary deployment behind **Caddy** and **systemd** on
    ```bash
    cp .env.example .env
    ```
-2. Place your raw PDFs inside `private_books/` using the filenames defined in `products.file_path` (e.g. `html-beginners.pdf`).
+2. Place your raw PDFs inside `private_books/` using the filenames defined in `products.file_path` (e.g. `html-for-beginners.pdf`).
 3. Generate Templ code & build CSS (optional if already generated):
    ```bash
    templ generate

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420" role="img" aria-label="Complete 5-Book Web and JavaScript Bundle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420" role="img" aria-label="DevManuals 5-in-1 Combined Complete Edition: Web Development Fundamentals">
   <defs>
     <linearGradient id="hc" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#132539"/>
@@ -27,9 +27,9 @@
     <polyline points="12,110 72,138 132,110" stroke="#7ee7c6" stroke-opacity="0.65"/>
   </g>
 
-  <text x="50" y="294" fill="#f8fafc" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="29" font-weight="800" letter-spacing="-0.8">5-Book Web</text>
-  <text x="50" y="324" fill="#7ee7c6" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="24" font-weight="700" letter-spacing="-0.5">&amp; JS Bundle</text>
-  <text x="50" y="352" fill="#94a3b8" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9.5" letter-spacing="0.6">HTML Â· CSS Â· JS Â· TS Â· NODE</text>
+  <text x="50" y="294" fill="#f8fafc" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="28" font-weight="800" letter-spacing="-0.8">5-in-1</text>
+  <text x="50" y="323" fill="#7ee7c6" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="20" font-weight="700" letter-spacing="-0.4">Combined Edition</text>
+  <text x="50" y="350" fill="#94a3b8" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9.5" letter-spacing="0.6">WEB DEV FUNDAMENTALS</text>
 
   <line x1="50" y1="366" x2="274" y2="366" stroke="#ffffff" stroke-opacity="0.1"/>
   <text x="50" y="382" fill="#64748b" font-family="JetBrains Mono,ui-monospace,monospace" font-size="9" letter-spacing="1.2">EDITION 01 / DM</text>

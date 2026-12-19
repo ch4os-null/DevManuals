@@ -124,11 +124,11 @@ func TestSeedIdempotentAndBundleExcludesPython(t *testing.T) {
 		t.Fatalf("expected 8 products (7 books + 1 bundle), got %d", len(products))
 	}
 
-	bundle, err := db.GetProductBySlug(ctx, srv.DB, "web-js-5-book-bundle")
+	bundle, err := db.GetProductBySlug(ctx, srv.DB, "web-development-fundamentals-5-in-1-edition")
 	if err != nil {
 		t.Fatalf("get bundle: %v", err)
 	}
-	if bundle.PriceKobo != 2250000 || bundle.FilePath != "web-js-5-book-bundle.pdf" || !bundle.IsBundle {
+	if bundle.PriceKobo != 2250000 || bundle.FilePath != "web-development-fundamentals-5-in-1-edition.pdf" || !bundle.IsBundle {
 		t.Fatalf("unexpected bundle fields: %+v", bundle)
 	}
 
@@ -191,7 +191,7 @@ func TestCheckoutIgnoresFrontendPrice(t *testing.T) {
 
 	// Attempt to spoof price via form fields.
 	form := url.Values{}
-	form.Set("product_slug", "javascript-beginners")
+	form.Set("product_slug", "javascript-for-web-development")
 	form.Set("buyer_name", "Ada Lovelace")
 	form.Set("buyer_email", "Ada@Example.com")
 	form.Set("amount", "100")
@@ -233,7 +233,7 @@ func TestWebhookSignatureIdempotencyAndBundleTokens(t *testing.T) {
 	srv, mux := newTestServer(t, "https://api.paystack.co")
 	ctx := context.Background()
 
-	bundle, err := db.GetProductBySlug(ctx, srv.DB, "web-js-5-book-bundle")
+	bundle, err := db.GetProductBySlug(ctx, srv.DB, "web-development-fundamentals-5-in-1-edition")
 	if err != nil {
 		t.Fatalf("get bundle: %v", err)
 	}
@@ -282,7 +282,7 @@ func TestWebhookSignatureIdempotencyAndBundleTokens(t *testing.T) {
 		t.Fatalf("expected order to remain pending, got %s", order.Status)
 	}
 
-	// 3. Valid webhook -> 200, order paid, 1 combined download token minted for web-js-5-book-bundle.pdf
+	// 3. Valid webhook -> 200, order paid, 1 combined download token minted for web-development-fundamentals-5-in-1-edition.pdf
 	if rec := makeWebhook(bundle.PriceKobo, "VALID"); rec.Code != http.StatusOK {
 		t.Fatalf("expected 200 for valid webhook, got %d: %s", rec.Code, rec.Body.String())
 	}
@@ -304,8 +304,8 @@ func TestWebhookSignatureIdempotencyAndBundleTokens(t *testing.T) {
 	if err != nil {
 		t.Fatalf("list links: %v", err)
 	}
-	if len(links) != 1 || links[0].ProductSlug != "web-js-5-book-bundle" {
-		t.Fatalf("expected single link for web-js-5-book-bundle, got %+v", links)
+	if len(links) != 1 || links[0].ProductSlug != "web-development-fundamentals-5-in-1-edition" {
+		t.Fatalf("expected single link for web-development-fundamentals-5-in-1-edition, got %+v", links)
 	}
 	if links[0].MaxDownloads != 5 {
 		t.Fatalf("expected max_downloads=5, got %d", links[0].MaxDownloads)
@@ -316,7 +316,7 @@ func TestWebhookSignatureIdempotencyAndBundleTokens(t *testing.T) {
 
 	// Verify the combined bundle PDF downloads cleanly via that 1 token.
 	bundlePDF := []byte("%PDF-1.7\n%Combined 5-book bundle\n")
-	if err := os.WriteFile(filepath.Join(srv.Config.PrivateBooksDir, "web-js-5-book-bundle.pdf"), bundlePDF, 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(srv.Config.PrivateBooksDir, "web-development-fundamentals-5-in-1-edition.pdf"), bundlePDF, 0o600); err != nil {
 		t.Fatalf("write bundle pdf: %v", err)
 	}
 	dlReq := httptest.NewRequest(http.MethodGet, "/downloads/"+links[0].Token, nil)
@@ -363,11 +363,11 @@ func TestDownloadSecurityAndLimits(t *testing.T) {
 
 	// Write a real tiny PDF file inside PRIVATE_BOOKS_DIR.
 	pdfBytes := []byte("%PDF-1.4\n%DevManuals test file\n")
-	if err := os.WriteFile(filepath.Join(srv.Config.PrivateBooksDir, "html-beginners.pdf"), pdfBytes, 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(srv.Config.PrivateBooksDir, "html-for-beginners.pdf"), pdfBytes, 0o600); err != nil {
 		t.Fatalf("write test pdf: %v", err)
 	}
 
-	book, err := db.GetProductBySlug(ctx, srv.DB, "html-beginners")
+	book, err := db.GetProductBySlug(ctx, srv.DB, "html-for-beginners")
 	if err != nil {
 		t.Fatalf("get book: %v", err)
 	}
@@ -447,7 +447,7 @@ func TestResendLinkGenericAndFreshTokens(t *testing.T) {
 	srv, mux := newTestServer(t, "https://api.paystack.co")
 	ctx := context.Background()
 
-	book, _ := db.GetProductBySlug(ctx, srv.DB, "python-general")
+	book, _ := db.GetProductBySlug(ctx, srv.DB, "general-python-for-programming")
 	_, err := srv.DB.ExecContext(ctx, `
 		INSERT INTO orders (id, paystack_reference, product_id, buyer_name, buyer_email, amount_kobo, status)
 		VALUES ('ord_rs', 'DM-RESEND1', ?, 'Linus', 'linus@example.com', ?, 'paid')
@@ -510,7 +510,7 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 		t.Fatalf("home expected 200, got %d", homeRec.Code)
 	}
 	homeBody := homeRec.Body.String()
-	for _, want := range []string{"/static/css/app.css?v=6", "/static/js/nav.js", "fixed top-0 left-0 right-0 z-40 transition-colors duration-200 bg-transparent border-b border-white/10", "One-time payment", "5-Book Bundle", "Recover Link", "AUTHOR NOTE", "github.com/ch4os-null", "Ogbomoso, NG", "support@devmanuals.com", "Instant PDF Delivery | Built with Go", "DRM-free PDFs", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/90 via-slate-950/70 to-slate-950/35", "ring-emerald-300/70", "line-clamp-2", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
+	for _, want := range []string{"/static/css/app.css?v=6", "/static/js/nav.js", "fixed top-0 left-0 right-0 z-40 transition-colors duration-200 bg-transparent border-b border-white/10", "One-time payment", "5-Book Bundle", "Recover Link", "AUTHOR NOTE", "github.com/ch4os-null", "Ogbomoso, NG", "support@devmanuals.com", "Instant PDF Delivery | Built with Go", "DRM-free PDFs", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/90 via-slate-950/70 to-slate-950/35", "ring-emerald-300/70", "line-clamp-2", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "5-in-1 Combined Complete Edition", "// THE CATALOG", "For developers who learn by building."} {
 		if !strings.Contains(homeBody, want) {
 			t.Fatalf("home page missing %q", want)
 		}
@@ -542,7 +542,7 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 	if !strings.Contains(filterBody, "General Python for Programming") || !strings.Contains(filterBody, "Python for Web Development") {
 		t.Fatalf("python filter missing expected python books")
 	}
-	if strings.Contains(filterBody, "HTML for Beginners") || strings.Contains(filterBody, "Complete 5-Book Web") {
+	if strings.Contains(filterBody, "HTML for Beginners") || strings.Contains(filterBody, "5-in-1 Combined Complete Edition") {
 		t.Fatalf("python filter should exclude non-python books and bundle")
 	}
 
@@ -554,14 +554,14 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 	mux.ServeHTTP(sortRec, sortReq)
 	sortBody := sortRec.Body.String()
 	htmlIdx := strings.Index(sortBody, "HTML for Beginners")
-	bundleIdx := strings.Index(sortBody, "Complete 5-Book Web")
+	bundleIdx := strings.Index(sortBody, "5-in-1 Combined Complete Edition")
 	if htmlIdx < 0 || bundleIdx < 0 || htmlIdx > bundleIdx {
 		t.Fatalf("price_asc sort should place HTML (₦5,000) before bundle (₦22,500)")
 	}
 
 	// Book detail
 	bookRec := httptest.NewRecorder()
-	mux.ServeHTTP(bookRec, httptest.NewRequest(http.MethodGet, "/books/javascript-beginners", nil))
+	mux.ServeHTTP(bookRec, httptest.NewRequest(http.MethodGet, "/books/javascript-for-web-development", nil))
 	bookBody := bookRec.Body.String()
 	if bookRec.Code != http.StatusOK || !strings.Contains(bookBody, `hx-post="/checkout/initialize"`) {
 		t.Fatalf("book page missing HTMX checkout form (status %d)", bookRec.Code)
@@ -573,7 +573,7 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 	}
 
 	// Pending polling
-	book, _ := db.GetProductBySlug(ctx, srv.DB, "css-beginners")
+	book, _ := db.GetProductBySlug(ctx, srv.DB, "css-for-beginners")
 	_, _ = srv.DB.ExecContext(ctx, `
 		INSERT INTO orders (id, paystack_reference, product_id, buyer_name, buyer_email, amount_kobo, status)
 		VALUES ('ord_poll', 'DM-POLL1', ?, 'Buyer', 'buyer@example.com', ?, 'pending')
@@ -734,7 +734,7 @@ func TestAdminBookCreateEditPriceAndDelete(t *testing.T) {
 	}
 
 	// Soft-delete (archive) product that has an existing order.
-	htmlBook, _ := db.GetProductBySlug(ctx, srv.DB, "html-beginners")
+	htmlBook, _ := db.GetProductBySlug(ctx, srv.DB, "html-for-beginners")
 	_, _ = srv.DB.ExecContext(ctx, `
 		INSERT INTO orders (id, paystack_reference, product_id, buyer_name, buyer_email, amount_kobo, status)
 		VALUES ('ord_keep', 'DM-KEEP1', ?, 'Buyer', 'buyer@example.com', ?, 'paid')
@@ -758,7 +758,7 @@ func TestAdminPDFUploadAndTokenRevoke(t *testing.T) {
 	ctx := context.Background()
 	cookie := loginAsAdmin(t, mux)
 
-	book, _ := db.GetProductBySlug(ctx, srv.DB, "css-beginners")
+	book, _ := db.GetProductBySlug(ctx, srv.DB, "css-for-beginners")
 
 	upload := func(content []byte) *httptest.ResponseRecorder {
 		var buf bytes.Buffer
@@ -790,13 +790,13 @@ func TestAdminPDFUploadAndTokenRevoke(t *testing.T) {
 	if !strings.Contains(goodRec.Header().Get("Location"), "notice=") {
 		t.Fatalf("expected notice redirect for valid PDF upload, got %q", goodRec.Header().Get("Location"))
 	}
-	saved, err := os.ReadFile(filepath.Join(srv.Config.PrivateBooksDir, "css-beginners.pdf"))
+	saved, err := os.ReadFile(filepath.Join(srv.Config.PrivateBooksDir, "css-for-beginners.pdf"))
 	if err != nil || !bytes.Equal(saved, validPDF) {
 		t.Fatalf("expected saved pdf matching upload, err=%v", err)
 	}
 
 	// Verify combined bundle PDF upload also works and appears on /admin/books.
-	bundle, _ := db.GetProductBySlug(ctx, srv.DB, "web-js-5-book-bundle")
+	bundle, _ := db.GetProductBySlug(ctx, srv.DB, "web-development-fundamentals-5-in-1-edition")
 	var bBuf bytes.Buffer
 	bMW := multipart.NewWriter(&bBuf)
 	bFW, err := bMW.CreateFormFile("pdf", "bundle.pdf")
@@ -814,7 +814,7 @@ func TestAdminPDFUploadAndTokenRevoke(t *testing.T) {
 	if !strings.Contains(bRec.Header().Get("Location"), "notice=") {
 		t.Fatalf("expected notice redirect for bundle PDF upload, got %q", bRec.Header().Get("Location"))
 	}
-	savedBundle, err := os.ReadFile(filepath.Join(srv.Config.PrivateBooksDir, "web-js-5-book-bundle.pdf"))
+	savedBundle, err := os.ReadFile(filepath.Join(srv.Config.PrivateBooksDir, "web-development-fundamentals-5-in-1-edition.pdf"))
 	if err != nil || !bytes.Equal(savedBundle, bundlePDF) {
 		t.Fatalf("expected saved bundle pdf matching upload, err=%v", err)
 	}
@@ -822,8 +822,8 @@ func TestAdminPDFUploadAndTokenRevoke(t *testing.T) {
 	booksReq.AddCookie(cookie)
 	booksRec := httptest.NewRecorder()
 	mux.ServeHTTP(booksRec, booksReq)
-	if !strings.Contains(booksRec.Body.String(), "web-js-5-book-bundle.pdf") {
-		t.Fatalf("expected /admin/books to display web-js-5-book-bundle.pdf")
+	if !strings.Contains(booksRec.Body.String(), "web-development-fundamentals-5-in-1-edition.pdf") {
+		t.Fatalf("expected /admin/books to display web-development-fundamentals-5-in-1-edition.pdf")
 	}
 
 	// Token revoke immediately expires download link.
@@ -866,7 +866,7 @@ func TestNullPageCountHidden(t *testing.T) {
 	}
 
 	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/books/javascript-beginners", nil))
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/books/javascript-for-web-development", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("book page expected 200, got %d", rec.Code)
 	}
@@ -1023,5 +1023,40 @@ func TestProductionConfigRejectsWeakSecrets(t *testing.T) {
 	t.Setenv("SESSION_SECRET", "0123456789abcdef0123456789abcdef0123456789abcdef")
 	if _, err := config.Load(); err != nil {
 		t.Fatalf("expected valid production config to load cleanly, got %v", err)
+	}
+}
+
+func TestLegacySlugMigration(t *testing.T) {
+	srv, _ := newTestServer(t, "https://api.paystack.co")
+	ctx := context.Background()
+
+	// Simulate an existing database row still carrying legacy slugs and filenames.
+	_, err := srv.DB.ExecContext(ctx, `
+		UPDATE products
+		SET slug = 'javascript-beginners', title = 'JavaScript for Beginners', file_path = 'javascript-beginners.pdf'
+		WHERE id = 'prod-javascript-beginners'
+	`)
+	if err != nil {
+		t.Fatalf("set legacy slug: %v", err)
+	}
+
+	if err := db.Seed(ctx, srv.DB); err != nil {
+		t.Fatalf("re-run seed migration: %v", err)
+	}
+
+	products, err := db.ListActiveProducts(ctx, srv.DB)
+	if err != nil {
+		t.Fatalf("list products: %v", err)
+	}
+	if len(products) != 8 {
+		t.Fatalf("expected exactly 8 products after migration (no duplicates), got %d", len(products))
+	}
+
+	js, err := db.GetProductBySlug(ctx, srv.DB, "javascript-for-web-development")
+	if err != nil {
+		t.Fatalf("expected migrated JS slug, err=%v", err)
+	}
+	if js.Title != "JavaScript for Web Development" || js.FilePath != "javascript-for-web-development.pdf" {
+		t.Fatalf("unexpected migrated JS product: %+v", js)
 	}
 }

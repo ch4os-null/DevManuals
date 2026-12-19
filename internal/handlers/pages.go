@@ -118,15 +118,15 @@ func matchesCategory(p models.Product, category string) bool {
 	case "bundle":
 		return p.IsBundle
 	case "html-css":
-		return p.Slug == "html-beginners" || p.Slug == "css-beginners"
+		return p.Slug == "html-for-beginners" || p.Slug == "css-for-beginners"
 	case "javascript":
-		return p.Slug == "javascript-beginners"
+		return p.Slug == "javascript-for-web-development"
 	case "typescript":
-		return p.Slug == "typescript-beginners"
+		return p.Slug == "typescript-for-beginners"
 	case "nodejs":
-		return p.Slug == "nodejs-beginners"
+		return p.Slug == "nodejs-for-beginners"
 	case "python":
-		return p.Slug == "python-general" || p.Slug == "python-web-dev"
+		return p.Slug == "general-python-for-programming" || p.Slug == "python-for-web-development"
 	default:
 		return true
 	}
@@ -172,7 +172,7 @@ func (s *Server) HandleBookDetail(w http.ResponseWriter, r *http.Request) {
 		if sum > product.PriceKobo {
 			data.SavingsKobo = sum - product.PriceKobo
 		}
-	} else if bundle, err := db.GetProductBySlug(ctx, s.DB, "web-js-5-book-bundle"); err == nil {
+	} else if bundle, err := db.GetProductBySlug(ctx, s.DB, "web-development-fundamentals-5-in-1-edition"); err == nil {
 		data.BundleRef = bundle
 		if books, err := db.ListBundleBooks(ctx, s.DB, bundle.ID); err == nil {
 			var sum int64
