@@ -500,7 +500,7 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 		t.Fatalf("home expected 200, got %d", homeRec.Code)
 	}
 	homeBody := homeRec.Body.String()
-	for _, want := range []string{"/static/css/app.css?v=5", "5-Book Bundle", "Recover Link", "AUTHOR NOTE", "github.com/ch4os-null", "Ogbomoso, NG", "support@devmanuals.com", "Instant PDF Delivery | Built with Go", "DRM-free PDFs", "bg-transparent border-b border-white/10", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/90 via-slate-950/70 to-slate-950/35", "ring-emerald-300/70", "line-clamp-2", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
+	for _, want := range []string{"/static/css/app.css?v=6", "/static/js/nav.js", "fixed top-0 left-0 right-0 z-40 transition-colors duration-200 bg-transparent border-b border-white/10", "One-time payment", "5-Book Bundle", "Recover Link", "AUTHOR NOTE", "github.com/ch4os-null", "Ogbomoso, NG", "support@devmanuals.com", "Instant PDF Delivery | Built with Go", "DRM-free PDFs", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/90 via-slate-950/70 to-slate-950/35", "ring-emerald-300/70", "line-clamp-2", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
 		if !strings.Contains(homeBody, want) {
 			t.Fatalf("home page missing %q", want)
 		}

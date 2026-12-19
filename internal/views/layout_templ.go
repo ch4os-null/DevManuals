@@ -9,6 +9,46 @@ package views
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+func NavbarInner(currentPath string) templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!-- Left: Brand --><a href=\"/\" class=\"flex items-center gap-2.5 group shrink-0\"><span class=\"w-8 h-8 rounded-lg bg-[#7EE7C6] flex items-center justify-center text-[#0D1B2A] font-mono text-[11px] font-bold tracking-tighter group-hover:bg-[#64DFB9] transition-colors\">&lt;/&gt;</span> <span class=\"font-bold tracking-tight text-lg leading-none\"><span class=\"text-white\">Dev</span><span class=\"text-[#7EE7C6]\">Manuals</span></span></a><!-- Center: Desktop Navigation --><nav class=\"hidden md:flex items-center gap-8 text-sm font-medium text-slate-200\" aria-label=\"Primary\"><a href=\"/#catalog\" class=\"hover:text-white transition-colors\">Catalog</a> <a href=\"/books/web-js-5-book-bundle\" class=\"hover:text-white transition-colors\">5-Book Bundle</a> <a href=\"/#about\" class=\"hover:text-white transition-colors\">About</a></nav><!-- Right: Recover Link Button + CSS-Only Mobile Menu --><div class=\"flex items-center gap-2 sm:gap-3 shrink-0\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if currentPath == "/resend-link" {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<a href=\"/resend-link\" class=\"inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#7EE7C6] text-[#0D1B2A] border border-[#7EE7C6] transition-colors whitespace-nowrap\"><span>Recover Link</span></a>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<a href=\"/resend-link\" class=\"inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-100 hover:text-white border border-white/20 hover:border-white/35 bg-white/[0.06] hover:bg-white/[0.12] transition-colors whitespace-nowrap\"><svg class=\"w-3.5 h-3.5 text-[#7EE7C6] hidden sm:block\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75\"></path></svg> <span>Recover Link</span></a>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<!-- Zero-JS Mobile Menu (<details> keeps CSP strict) --><details class=\"md:hidden relative\"><summary aria-label=\"Toggle navigation menu\" class=\"list-none w-9 h-9 rounded-lg border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-white cursor-pointer\"><svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5\"></path></svg></summary><nav aria-label=\"Mobile\" class=\"absolute right-0 mt-2 w-48 rounded-xl bg-[#0D1B2A] border border-white/15 shadow-2xl p-2 flex flex-col gap-1 text-sm font-medium text-slate-200 z-50\"><a href=\"/#catalog\" class=\"px-3 py-2 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors\">Catalog</a> <a href=\"/books/web-js-5-book-bundle\" class=\"px-3 py-2 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors\">5-Book Bundle</a> <a href=\"/#about\" class=\"px-3 py-2 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors\">About</a> <a href=\"/resend-link\" class=\"px-3 py-2 rounded-lg hover:bg-white/[0.08] text-[#7EE7C6] transition-colors\">Recover Link</a></nav></details></div>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
 func Layout(title string, description string, currentPath string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -25,98 +65,146 @@ func Layout(title string, description string, currentPath string) templ.Componen
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var1 := templ.GetChildren(ctx)
+		templ_7745c5c3_Var2 := templ.GetChildren(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"en\" class=\"scroll-smooth\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var2 string
-		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(title)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 9, Col: 17}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><meta name=\"description\" content=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<!doctype html><html lang=\"en\" class=\"scroll-smooth\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
-		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(description).Resolve(ctx)
+		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 10, Col: 49}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 65, Col: 17}
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\"><meta name=\"theme-color\" content=\"#0D1B2A\"><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"/static/css/app.css?v=5\"><script src=\"https://unpkg.com/htmx.org@2.0.4\" integrity=\"sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+\" crossorigin=\"anonymous\" defer></script></head><body class=\"bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#7EE7C6]/45 selection:text-[#0D1B2A] min-h-screen flex flex-col\"><!-- Navbar: transparent over homepage hero, solid dark navy on inner pages -->")
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		{
-			templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
-			templ_7745c5c3_Buffer := templ.GetBuffer()
-			var templ_7745c5c3_ElementScripts []templ.ComponentScript
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<header class=\"")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var4 = []any{navbarClasses(currentPath)}
-			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var4...)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var4).String()).Resolve(ctx)
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 1, Col: 0}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templ.RenderScriptItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_ElementScripts...)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteTo(templ_7745c5c3_ElementWriter)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4\"><!-- Left: Brand --><a href=\"/\" class=\"flex items-center gap-2.5 group shrink-0\"><span class=\"w-8 h-8 rounded-lg bg-[#7EE7C6] flex items-center justify-center text-[#0D1B2A] font-mono text-[11px] font-bold tracking-tighter group-hover:bg-[#64DFB9] transition-colors\">&lt;/&gt;</span> <span class=\"font-bold tracking-tight text-lg leading-none\"><span class=\"text-white\">Dev</span><span class=\"text-[#7EE7C6]\">Manuals</span></span></a><!-- Center: Desktop Navigation --><nav class=\"hidden md:flex items-center gap-8 text-sm font-medium text-slate-200\" aria-label=\"Primary\"><a href=\"/#catalog\" class=\"hover:text-white transition-colors\">Catalog</a> <a href=\"/books/web-js-5-book-bundle\" class=\"hover:text-white transition-colors\">5-Book Bundle</a> <a href=\"/#about\" class=\"hover:text-white transition-colors\">About</a></nav><!-- Right: Recover Link Button + CSS-Only Mobile Menu --><div class=\"flex items-center gap-2 sm:gap-3 shrink-0\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</title><meta name=\"description\" content=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if currentPath == "/resend-link" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<a href=\"/resend-link\" class=\"inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#7EE7C6] text-[#0D1B2A] border border-[#7EE7C6] transition-colors whitespace-nowrap\"><span>Recover Link</span></a>")
+		var templ_7745c5c3_Var4 string
+		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(description).Resolve(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 66, Col: 49}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\"><meta name=\"theme-color\" content=\"#0D1B2A\"><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"/static/css/app.css?v=6\"><script src=\"https://unpkg.com/htmx.org@2.0.4\" integrity=\"sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+\" crossorigin=\"anonymous\" defer></script><script src=\"/static/js/nav.js\" defer></script></head><body class=\"bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#7EE7C6]/45 selection:text-[#0D1B2A] min-h-screen flex flex-col\"><!-- Navbar: fixed transparent over homepage hero (solid on scroll), sticky solid dark navy on inner pages -->")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if currentPath == "/" {
+			{
+				templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
+				templ_7745c5c3_Buffer := templ.GetBuffer()
+				var templ_7745c5c3_ElementScripts []templ.ComponentScript
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<header id=\"site-header\" data-transparent-top=\"true\" class=\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var5 = []any{navbarClasses(currentPath)}
+				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var5...)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var6 string
+				templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var5).String()).Resolve(ctx)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 1, Col: 0}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templ.RenderScriptItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_ElementScripts...)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteTo(templ_7745c5c3_ElementWriter)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ.ReleaseBuffer(templ_7745c5c3_Buffer)
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = NavbarInner(currentPath).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div></header>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<a href=\"/resend-link\" class=\"inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-100 hover:text-white border border-white/20 hover:border-white/35 bg-white/[0.06] hover:bg-white/[0.12] transition-colors whitespace-nowrap\"><svg class=\"w-3.5 h-3.5 text-[#7EE7C6] hidden sm:block\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75\"></path></svg> <span>Recover Link</span></a>")
+			{
+				templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
+				templ_7745c5c3_Buffer := templ.GetBuffer()
+				var templ_7745c5c3_ElementScripts []templ.ComponentScript
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<header id=\"site-header\" class=\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var7 = []any{navbarClasses(currentPath)}
+				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var7...)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var8 string
+				templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var7).String()).Resolve(ctx)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 1, Col: 0}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templ.RenderScriptItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_ElementScripts...)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteTo(templ_7745c5c3_ElementWriter)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ.ReleaseBuffer(templ_7745c5c3_Buffer)
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = NavbarInner(currentPath).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</div></header>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<!-- Zero-JS Mobile Menu (<details> keeps CSP strict) --><details class=\"md:hidden relative\"><summary aria-label=\"Toggle navigation menu\" class=\"list-none w-9 h-9 rounded-lg border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-white cursor-pointer\"><svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5\"></path></svg></summary><nav aria-label=\"Mobile\" class=\"absolute right-0 mt-2 w-48 rounded-xl bg-[#0D1B2A] border border-white/15 shadow-2xl p-2 flex flex-col gap-1 text-sm font-medium text-slate-200 z-50\"><a href=\"/#catalog\" class=\"px-3 py-2 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors\">Catalog</a> <a href=\"/books/web-js-5-book-bundle\" class=\"px-3 py-2 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors\">5-Book Bundle</a> <a href=\"/#about\" class=\"px-3 py-2 rounded-lg hover:bg-white/[0.08] hover:text-white transition-colors\">About</a> <a href=\"/resend-link\" class=\"px-3 py-2 rounded-lg hover:bg-white/[0.08] text-[#7EE7C6] transition-colors\">Recover Link</a></nav></details></div></div></header><main class=\"flex-1\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<main class=\"flex-1\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templ_7745c5c3_Var1.Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = templ_7745c5c3_Var2.Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</main><!-- Structured 3-Column Dark Navy Footer --><footer class=\"bg-[#0D1B2A] text-slate-300 border-t border-white/[0.08]\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8\"><div class=\"grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12\"><!-- Column 1: Brand --><div class=\"md:col-span-5\"><a href=\"/\" class=\"inline-flex items-center gap-2.5\"><span class=\"w-8 h-8 rounded-lg bg-[#7EE7C6] flex items-center justify-center text-[#0D1B2A] font-mono text-[11px] font-bold tracking-tighter\">&lt;/&gt;</span> <span class=\"font-bold tracking-tight text-lg\"><span class=\"text-white\">Dev</span><span class=\"text-[#7EE7C6]\">Manuals</span></span></a><p class=\"mt-3 text-sm text-slate-400 leading-relaxed max-w-sm\">Practical, DRM-free programming manuals for developers who learn by building.</p></div><!-- Column 2: Store --><div class=\"md:col-span-3\"><div class=\"font-mono text-[11px] uppercase tracking-[0.14em] text-[#7EE7C6] mb-3\">Store</div><ul class=\"space-y-2.5 text-sm\"><li><a href=\"/#catalog\" class=\"text-slate-300 hover:text-white transition-colors\">Catalog</a></li><li><a href=\"/books/web-js-5-book-bundle\" class=\"text-slate-300 hover:text-white transition-colors\">5-Book Web &amp; JS Bundle</a></li><li><a href=\"/#about\" class=\"text-slate-300 hover:text-white transition-colors\">About</a></li></ul></div><!-- Column 3: Support --><div class=\"md:col-span-4\"><div class=\"font-mono text-[11px] uppercase tracking-[0.14em] text-[#7EE7C6] mb-3\">Support</div><ul class=\"space-y-2.5 text-sm\"><li><a href=\"/resend-link\" class=\"text-slate-300 hover:text-white transition-colors\">Recover Download Link</a></li><li class=\"text-slate-400\">Secure Paystack Checkout</li><li class=\"font-mono text-xs text-slate-400 pt-0.5\">support@devmanuals.com</li></ul></div></div><!-- Bottom Hairline Bar --><div class=\"border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400\"><span>&copy; 2026 DevManuals. All rights reserved.</span> <span class=\"font-mono\">Instant PDF Delivery | Built with Go</span></div></div></footer></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</main><!-- Structured 3-Column Dark Navy Footer --><footer class=\"bg-[#0D1B2A] text-slate-300 border-t border-white/[0.08]\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8\"><div class=\"grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12\"><!-- Column 1: Brand --><div class=\"md:col-span-5\"><a href=\"/\" class=\"inline-flex items-center gap-2.5\"><span class=\"w-8 h-8 rounded-lg bg-[#7EE7C6] flex items-center justify-center text-[#0D1B2A] font-mono text-[11px] font-bold tracking-tighter\">&lt;/&gt;</span> <span class=\"font-bold tracking-tight text-lg\"><span class=\"text-white\">Dev</span><span class=\"text-[#7EE7C6]\">Manuals</span></span></a><p class=\"mt-3 text-sm text-slate-400 leading-relaxed max-w-sm\">Practical, DRM-free programming manuals for developers who learn by building.</p></div><!-- Column 2: Store --><div class=\"md:col-span-3\"><div class=\"font-mono text-[11px] uppercase tracking-[0.14em] text-[#7EE7C6] mb-3\">Store</div><ul class=\"space-y-2.5 text-sm\"><li><a href=\"/#catalog\" class=\"text-slate-300 hover:text-white transition-colors\">Catalog</a></li><li><a href=\"/books/web-js-5-book-bundle\" class=\"text-slate-300 hover:text-white transition-colors\">5-Book Web &amp; JS Bundle</a></li><li><a href=\"/#about\" class=\"text-slate-300 hover:text-white transition-colors\">About</a></li></ul></div><!-- Column 3: Support --><div class=\"md:col-span-4\"><div class=\"font-mono text-[11px] uppercase tracking-[0.14em] text-[#7EE7C6] mb-3\">Support</div><ul class=\"space-y-2.5 text-sm\"><li><a href=\"/resend-link\" class=\"text-slate-300 hover:text-white transition-colors\">Recover Download Link</a></li><li class=\"text-slate-400\">Secure Paystack Checkout</li><li class=\"font-mono text-xs text-slate-400 pt-0.5\">support@devmanuals.com</li></ul></div></div><!-- Bottom Hairline Bar --><div class=\"border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400\"><span>&copy; 2026 DevManuals. All rights reserved.</span> <span class=\"font-mono\">Instant PDF Delivery | Built with Go</span></div></div></footer></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -203,9 +203,9 @@ func catalogURL(category, sortBy string) string {
 
 func navbarClasses(currentPath string) string {
 	if currentPath == "/" {
-		return "absolute top-0 left-0 right-0 z-30 bg-transparent border-b border-white/10"
+		return "fixed top-0 left-0 right-0 z-40 transition-colors duration-200 bg-transparent border-b border-white/10"
 	}
-	return "sticky top-0 z-40 bg-[#0D1B2A]/95 backdrop-blur-md border-b border-white/[0.08]"
+	return "sticky top-0 z-40 bg-[#0D1B2A]/95 backdrop-blur-md border-b border-white/[0.08] shadow-md"
 }
 
 func bookCardClasses(isBundle bool) string {
