@@ -207,3 +207,11 @@ func navbarClasses(currentPath string) string {
 	}
 	return "sticky top-0 z-40 bg-[#0D1B2A]/95 backdrop-blur-md border-b border-white/[0.08]"
 }
+
+func bookCardClasses(isBundle bool) string {
+	base := "group relative rounded-2xl border bg-white overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col focus:outline-none focus:ring-2 focus:ring-[#7EE7C6]"
+	if isBundle {
+		return base + " border-emerald-300 ring-1 ring-emerald-300/70 hover:border-emerald-400"
+	}
+	return base + " border-[#E2E8F0] hover:border-slate-300"
+}

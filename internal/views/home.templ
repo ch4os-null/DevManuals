@@ -15,8 +15,8 @@ templ HomePage(data HomePageData) {
 				aria-hidden="true"
 				class="absolute inset-0 w-full h-full object-cover object-center"
 			/>
-			<!-- Clean directional gradient overlay so the workspace photo stays clearly visible -->
-			<div class="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/55 to-slate-950/40" aria-hidden="true"></div>
+			<!-- Strong left-side scrim gradient for high text contrast while keeping the right side clear -->
+			<div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-slate-950/35" aria-hidden="true"></div>
 			<div class="absolute inset-0 hero-glow pointer-events-none" aria-hidden="true"></div>
 			<div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative">
 				<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
@@ -60,36 +60,32 @@ templ HomePage(data HomePageData) {
 						<span class="absolute bottom-14 left-12 font-mono text-sm text-white/25 select-none" aria-hidden="true">+</span>
 						<span class="absolute top-1/2 left-4 font-mono text-xs text-white/25 select-none" aria-hidden="true">+</span>
 						<span class="absolute top-1/3 right-4 font-mono text-xs text-[#7EE7C6]/35 select-none" aria-hidden="true">+</span>
-						<!-- Fanned Stack -->
-						<div class="relative w-full max-w-[460px] h-[300px] sm:h-[340px] flex items-center justify-center">
+						<!-- Spread Fanned Stack: all 3 covers clearly visible with deep shadow separation -->
+						<div class="relative w-full max-w-[540px] h-[320px] sm:h-[360px] flex items-center justify-center">
 							<!-- Left: TypeScript -->
 							<a
 								href="/books/typescript-beginners"
-								class="absolute left-2 sm:left-6 top-10 w-[148px] sm:w-[178px] rounded-[8px] overflow-hidden hero-book-shadow -rotate-12 hover:-rotate-6 hover:-translate-y-2 transition-transform duration-300 z-10"
+								class="absolute left-0 sm:-left-2 top-12 w-[142px] sm:w-[172px] rounded-[8px] overflow-hidden shadow-2xl hero-book-shadow -rotate-12 hover:-rotate-6 hover:-translate-y-2 hover:z-30 transition-all duration-300 z-10"
 								aria-label="TypeScript for Beginners"
 							>
 								<img src="/static/images/cover-typescript-beginners.svg" alt="TypeScript for Beginners" class="w-full h-auto block"/>
 							</a>
-							<!-- Right: Python -->
-							<a
-								href="/books/python-general"
-								class="absolute right-2 sm:right-6 top-10 w-[148px] sm:w-[178px] rounded-[8px] overflow-hidden hero-book-shadow rotate-12 hover:rotate-6 hover:-translate-y-2 transition-transform duration-300 z-10"
-								aria-label="General Python for Programming"
-							>
-								<img src="/static/images/cover-python-general.svg" alt="General Python for Programming" class="w-full h-auto block"/>
-							</a>
 							<!-- Center Hero: JavaScript -->
 							<a
 								href="/books/javascript-beginners"
-								class="relative z-20 w-[166px] sm:w-[202px] rounded-[8px] overflow-hidden hero-book-shadow -rotate-1 hover:rotate-0 hover:-translate-y-2 transition-transform duration-300"
+								class="relative z-20 w-[160px] sm:w-[196px] rounded-[8px] overflow-hidden shadow-2xl hero-book-shadow -rotate-1 hover:rotate-0 hover:-translate-y-2 hover:z-30 transition-all duration-300 -translate-y-2"
 								aria-label="JavaScript for Beginners"
 							>
 								<img src="/static/images/cover-javascript-beginners.svg" alt="JavaScript for Beginners" class="w-full h-auto block"/>
 							</a>
-						</div>
-						<div class="absolute bottom-2 right-4 sm:right-8 font-mono text-[10.5px] tracking-[0.22em] text-slate-300 uppercase flex items-center gap-2">
-							<span class="w-6 h-px bg-[#7EE7C6]/60"></span>
-							THE STACK
+							<!-- Right: General Python -->
+							<a
+								href="/books/python-general"
+								class="absolute right-0 sm:-right-2 top-12 w-[142px] sm:w-[172px] rounded-[8px] overflow-hidden shadow-2xl hero-book-shadow rotate-12 hover:rotate-6 hover:-translate-y-2 hover:z-30 transition-all duration-300 z-10"
+								aria-label="General Python for Programming"
+							>
+								<img src="/static/images/cover-python-general.svg" alt="General Python for Programming" class="w-full h-auto block"/>
+							</a>
 						</div>
 					</div>
 				</div>

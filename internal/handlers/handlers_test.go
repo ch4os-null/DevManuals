@@ -500,10 +500,13 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 		t.Fatalf("home expected 200, got %d", homeRec.Code)
 	}
 	homeBody := homeRec.Body.String()
-	for _, want := range []string{"/static/css/app.css?v=2", "bg-transparent border-b border-white/10", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/80 via-slate-950/55 to-slate-950/40", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
+	for _, want := range []string{"/static/css/app.css?v=3", "bg-transparent border-b border-white/10", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/90 via-slate-950/70 to-slate-950/35", "ring-emerald-300/70", "line-clamp-2", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
 		if !strings.Contains(homeBody, want) {
 			t.Fatalf("home page missing %q", want)
 		}
+	}
+	if strings.Contains(homeBody, "THE STACK") {
+		t.Fatalf("home page should not contain removed THE STACK caption")
 	}
 
 	// HTMX Category filter (Python only -> 2 books, no bundle)
@@ -539,8 +542,14 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 	// Book detail
 	bookRec := httptest.NewRecorder()
 	mux.ServeHTTP(bookRec, httptest.NewRequest(http.MethodGet, "/books/javascript-beginners", nil))
-	if bookRec.Code != http.StatusOK || !strings.Contains(bookRec.Body.String(), `hx-post="/checkout/initialize"`) {
+	bookBody := bookRec.Body.String()
+	if bookRec.Code != http.StatusOK || !strings.Contains(bookBody, `hx-post="/checkout/initialize"`) {
 		t.Fatalf("book page missing HTMX checkout form (status %d)", bookRec.Code)
+	}
+	for _, want := range []string{"// TABLE OF CONTENTS", "07. ES Modules, Debugging, and Practical Browser State", "// ABOUT THE AUTHOR", "Ibrahim Atoyebi", "LAUTECH", "View Bundle", "lg:self-start"} {
+		if !strings.Contains(bookBody, want) {
+			t.Fatalf("book page missing %q", want)
+		}
 	}
 
 	// Pending polling
