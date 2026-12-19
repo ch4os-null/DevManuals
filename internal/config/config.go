@@ -35,8 +35,13 @@ type Config struct {
 func Load() (*Config, error) {
 	_ = loadDotEnv(".env")
 
+	envVal := getEnv("APP_ENV", "")
+	if envVal == "" {
+		envVal = getEnv("ENV", "development")
+	}
+
 	cfg := &Config{
-		Env:               getEnv("ENV", "development"),
+		Env:               envVal,
 		Port:              getEnv("PORT", "8080"),
 		AppURL:            strings.TrimRight(getEnv("APP_URL", "http://localhost:8080"), "/"),
 		DatabasePath:      getEnv("DATABASE_PATH", "./devmanuals.db"),
@@ -58,14 +63,14 @@ func Load() (*Config, error) {
 	cfg.PrivateBooksDir = absBooksDir
 
 	if cfg.IsProduction() {
-		if cfg.PaystackSecretKey == "" {
-			return nil, fmt.Errorf("PAYSTACK_SECRET_KEY must be set in production")
+		if cfg.PaystackSecretKey == "" || strings.Contains(strings.ToLower(cfg.PaystackSecretKey), "replace_with_your") {
+			return nil, fmt.Errorf("a valid PAYSTACK_SECRET_KEY must be set in production")
 		}
-		if cfg.AdminUsername == "" || cfg.AdminPassword == "" {
-			return nil, fmt.Errorf("ADMIN_USERNAME and ADMIN_PASSWORD must be set in production")
+		if cfg.AdminUsername == "" || isWeakSecret(cfg.AdminPassword, 12) {
+			return nil, fmt.Errorf("ADMIN_USERNAME and a strong ADMIN_PASSWORD (min 12 chars, non-default) must be set in production")
 		}
-		if len(cfg.SessionSecret) < 32 {
-			return nil, fmt.Errorf("SESSION_SECRET must be at least 32 characters in production")
+		if isWeakSecret(cfg.SessionSecret, 32) {
+			return nil, fmt.Errorf("a strong SESSION_SECRET (min 32 chars, non-default) must be set in production")
 		}
 	} else if cfg.SessionSecret == "" {
 		// Ephemeral random secret for local development when SESSION_SECRET is unset.
@@ -78,12 +83,36 @@ func Load() (*Config, error) {
 	return cfg, nil
 }
 
+func isWeakSecret(val string, minLen int) bool {
+	trimmed := strings.TrimSpace(val)
+	if len(trimmed) < minLen {
+		return true
+	}
+	lower := strings.ToLower(trimmed)
+	weakTokens := []string{
+		"change_me",
+		"changeme",
+		"replace_with",
+		"example",
+	}
+	for _, w := range weakTokens {
+		if strings.Contains(lower, w) {
+			return true
+		}
+	}
+	switch lower {
+	case "password", "admin", "admin123", "123456", "12345678", "secret", "devmanuals":
+		return true
+	}
+	return false
+}
+
 // IsProduction reports whether the server is running in production mode.
 func (c *Config) IsProduction() bool {
 	return strings.EqualFold(c.Env, "production") || strings.EqualFold(c.Env, "prod")
 }
 
-// IsHTTPS reports whether APP_URL uses HTTPS (used for Secure cookie flag).
+// IsHTTPS reports whether APP_URL uses HTTPS (used for Secure cookie flag and HSTS).
 func (c *Config) IsHTTPS() bool {
 	return strings.HasPrefix(strings.ToLower(c.AppURL), "https://")
 }

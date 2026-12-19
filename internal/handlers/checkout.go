@@ -22,6 +22,7 @@ const genericResendMessage = "If a paid order matches that email and reference, 
 // HandleCheckoutInitialize serves POST /checkout/initialize.
 // It strictly looks up price_kobo from SQLite and never trusts amounts from the client.
 func (s *Server) HandleCheckoutInitialize(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxFormBodyBytes)
 	if err := r.ParseForm(); err != nil {
 		s.checkoutError(w, r, http.StatusBadRequest, "Invalid form submission. Please try again.")
 		return
@@ -110,6 +111,11 @@ func (s *Server) HandleCheckoutInitialize(w http.ResponseWriter, r *http.Request
 	}
 
 	authURL := psResp.Data.AuthorizationURL
+	if s.Config.IsProduction() && !strings.HasPrefix(strings.ToLower(authURL), "https://") {
+		s.Logger.Error("rejected non-HTTPS paystack authorization_url in production", "reference", reference)
+		s.checkoutError(w, r, http.StatusBadGateway, "Payment gateway returned an insecure redirect URL.")
+		return
+	}
 	if isHTMX(r) {
 		w.Header().Set("HX-Redirect", authURL)
 		w.WriteHeader(http.StatusOK)
@@ -186,6 +192,7 @@ func (s *Server) HandleResendPage(w http.ResponseWriter, r *http.Request) {
 // It issues fresh 24h tokens (max 3 downloads) if a paid order matches email + reference,
 // and ALWAYS returns the same generic success message to prevent order enumeration.
 func (s *Server) HandleResendSubmit(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxFormBodyBytes)
 	if err := r.ParseForm(); err != nil {
 		s.renderResendResponse(w, r, views.ResendPageData{ErrorMsg: "Invalid form submission."})
 		return

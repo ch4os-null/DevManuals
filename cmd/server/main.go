@@ -90,21 +90,27 @@ func main() {
 		fileServer.ServeHTTP(w, r)
 	})))
 
+	// Rate limiters for brute-force, Paystack abuse, email flooding, and token probing protection.
+	loginLimiter := handlers.NewRateLimiter(10, time.Minute)
+	checkoutLimiter := handlers.NewRateLimiter(15, time.Minute)
+	resendLimiter := handlers.NewRateLimiter(8, time.Minute)
+	downloadLimiter := handlers.NewRateLimiter(30, time.Minute)
+
 	// Application routes (Go 1.22+ method + path pattern routing).
 	mux.HandleFunc("GET /{$}", srv.HandleHome)
 	mux.HandleFunc("GET /books/{slug}", srv.HandleBookDetail)
-	mux.HandleFunc("POST /checkout/initialize", srv.HandleCheckoutInitialize)
+	mux.HandleFunc("POST /checkout/initialize", checkoutLimiter.Middleware(srv.HandleCheckoutInitialize))
 	mux.HandleFunc("POST /webhooks/paystack", srv.HandlePaystackWebhook)
 	mux.HandleFunc("GET /order/success", srv.HandleOrderSuccess)
 	mux.HandleFunc("GET /order/status", srv.HandleOrderStatus)
 	mux.HandleFunc("GET /resend-link", srv.HandleResendPage)
-	mux.HandleFunc("POST /resend-link", srv.HandleResendSubmit)
-	mux.HandleFunc("GET /downloads/{token}", srv.HandleDownload)
+	mux.HandleFunc("POST /resend-link", resendLimiter.Middleware(srv.HandleResendSubmit))
+	mux.HandleFunc("GET /downloads/{token}", downloadLimiter.Middleware(srv.HandleDownload))
 	mux.HandleFunc("GET /health", srv.HandleHealth)
 
 	// Admin authentication routes.
 	mux.HandleFunc("GET /admin/login", srv.HandleAdminLoginPage)
-	mux.HandleFunc("POST /admin/login", srv.HandleAdminLoginSubmit)
+	mux.HandleFunc("POST /admin/login", loginLimiter.Middleware(srv.HandleAdminLoginSubmit))
 	mux.HandleFunc("POST /admin/logout", srv.HandleAdminLogout)
 
 	// Protected admin dashboard routes.
@@ -123,7 +129,7 @@ func main() {
 
 	httpServer := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           handlers.SecurityHeaders(srv.RequestLogger(mux)),
+		Handler:           srv.SecurityHeaders(srv.CSRFProtect(srv.RequestLogger(mux))),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      60 * time.Second, // Generous for streaming large PDF downloads

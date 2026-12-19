@@ -16,6 +16,17 @@ import (
 	"devmanuals/internal/services"
 )
 
+const contentSecurityPolicy = "default-src 'self'; " +
+	"script-src 'self' https://unpkg.com; " +
+	"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+	"font-src 'self' https://fonts.gstatic.com; " +
+	"img-src 'self' data:; " +
+	"connect-src 'self'; " +
+	"form-action 'self' https://checkout.paystack.com; " +
+	"frame-ancestors 'none'; " +
+	"base-uri 'self'; " +
+	"object-src 'none'"
+
 // Server holds shared application dependencies for HTTP handlers.
 type Server struct {
 	Config   *config.Config
@@ -78,12 +89,24 @@ func generateDownloadToken() (string, error) {
 	return base64.RawURLEncoding.EncodeToString(b), nil
 }
 
-// SecurityHeaders adds sensible default HTTP security headers to all responses.
-func SecurityHeaders(next http.Handler) http.Handler {
+// SecurityHeaders adds strict default HTTP security headers (including CSP, Permissions-Policy,
+// HSTS on HTTPS deployments, and no-store caching on admin routes).
+func (s *Server) SecurityHeaders(next http.Handler) http.Handler {
+	isHTTPS := s.Config != nil && s.Config.IsHTTPS()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("X-Frame-Options", "DENY")
-		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		h := w.Header()
+		h.Set("Content-Security-Policy", contentSecurityPolicy)
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(self), usb=()")
+		if isHTTPS {
+			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
+		}
+		if strings.HasPrefix(r.URL.Path, "/admin") {
+			h.Set("Cache-Control", "no-store, no-cache, must-revalidate, private")
+			h.Set("Pragma", "no-cache")
+		}
 		next.ServeHTTP(w, r)
 	})
 }
@@ -91,7 +114,6 @@ func SecurityHeaders(next http.Handler) http.Handler {
 // RequestLogger logs concise structured HTTP request metrics.
 func (s *Server) RequestLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Skip noisy static asset logs in production unless desired; log main routes cleanly.
 		if strings.HasPrefix(r.URL.Path, "/static/") {
 			next.ServeHTTP(w, r)
 			return

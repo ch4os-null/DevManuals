@@ -21,7 +21,10 @@ import (
 	"devmanuals/internal/views"
 )
 
-const maxPDFUploadBytes = 100 << 20 // 100 MiB
+const (
+	maxPDFUploadBytes = 50 << 20 // 50 MiB
+	maxFormBodyBytes  = 1 << 20  // 1 MiB
+)
 
 var slugSanitizer = regexp.MustCompile(`[^a-z0-9-]+`)
 
@@ -36,6 +39,7 @@ func (s *Server) HandleAdminLoginPage(w http.ResponseWriter, r *http.Request) {
 
 // HandleAdminLoginSubmit serves POST /admin/login.
 func (s *Server) HandleAdminLoginSubmit(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxFormBodyBytes)
 	if err := r.ParseForm(); err != nil {
 		s.render(w, r, http.StatusBadRequest, views.AdminLoginPage("Invalid login request.", true))
 		return
@@ -145,6 +149,7 @@ func (s *Server) HandleAdminBookNewPage(w http.ResponseWriter, r *http.Request) 
 // HandleAdminBookCreate serves POST /admin/books/new.
 func (s *Server) HandleAdminBookCreate(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+	r.Body = http.MaxBytesReader(w, r.Body, maxFormBodyBytes)
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "Invalid form submission", http.StatusBadRequest)
 		return
@@ -280,6 +285,7 @@ func (s *Server) HandleAdminBookUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	r.Body = http.MaxBytesReader(w, r.Body, maxFormBodyBytes)
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "Invalid form submission", http.StatusBadRequest)
 		return
@@ -368,7 +374,7 @@ func (s *Server) HandleAdminBookUploadPDF(w http.ResponseWriter, r *http.Request
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxPDFUploadBytes)
 	if err := r.ParseMultipartForm(10 << 20); err != nil {
-		http.Redirect(w, r, "/admin/books/"+id+"/edit?error="+url.QueryEscape("Upload too large or invalid multipart form (max 100 MB)."), http.StatusSeeOther)
+		http.Redirect(w, r, "/admin/books/"+id+"/edit?error="+url.QueryEscape("Upload too large or invalid multipart form (max 50 MB)."), http.StatusSeeOther)
 		return
 	}
 
@@ -398,6 +404,15 @@ func (s *Server) HandleAdminBookUploadPDF(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		http.Redirect(w, r, "/admin/books/"+id+"/edit?error="+url.QueryEscape("Invalid destination filename."), http.StatusSeeOther)
 		return
+	}
+
+	// Guard against replacing a symlink that escapes PRIVATE_BOOKS_DIR.
+	if _, statErr := os.Lstat(targetPath); statErr == nil {
+		if err := ensureWithinBase(s.Config.PrivateBooksDir, targetPath); err != nil {
+			s.Logger.Warn("blocked symlink overwrite attempt in PDF upload", "product_id", product.ID, "error", err)
+			http.Redirect(w, r, "/admin/books/"+id+"/edit?error="+url.QueryEscape("Invalid destination path."), http.StatusSeeOther)
+			return
+		}
 	}
 
 	if err := os.MkdirAll(s.Config.PrivateBooksDir, 0o750); err != nil {
@@ -552,6 +567,7 @@ func (s *Server) HandleAdminOrderResend(w http.ResponseWriter, r *http.Request) 
 	var order models.Order
 	var product models.Product
 	var isBundle int
+	var pageCount sql.NullInt64
 	err = tx.QueryRowContext(ctx, `
 		SELECT o.id, o.paystack_reference, o.product_id, o.buyer_name, o.buyer_email, o.amount_kobo, o.status,
 		       p.id, p.slug, p.title, p.is_bundle, p.page_count
@@ -560,7 +576,7 @@ func (s *Server) HandleAdminOrderResend(w http.ResponseWriter, r *http.Request) 
 		WHERE o.id = ?
 	`, orderID).Scan(
 		&order.ID, &order.PaystackReference, &order.ProductID, &order.BuyerName, &order.BuyerEmail, &order.AmountKobo, &order.Status,
-		&product.ID, &product.Slug, &product.Title, &isBundle, &sql.NullInt64{},
+		&product.ID, &product.Slug, &product.Title, &isBundle, &pageCount,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

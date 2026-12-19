@@ -500,13 +500,23 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 		t.Fatalf("home expected 200, got %d", homeRec.Code)
 	}
 	homeBody := homeRec.Body.String()
-	for _, want := range []string{"/static/css/app.css?v=3", "bg-transparent border-b border-white/10", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/90 via-slate-950/70 to-slate-950/35", "ring-emerald-300/70", "line-clamp-2", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
+	for _, want := range []string{"/static/css/app.css?v=4", "5-Book Bundle", "Recover Link", "AUTHOR NOTE", "DRM-free PDFs", "bg-transparent border-b border-white/10", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/90 via-slate-950/70 to-slate-950/35", "ring-emerald-300/70", "line-clamp-2", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
 		if !strings.Contains(homeBody, want) {
 			t.Fatalf("home page missing %q", want)
 		}
 	}
+	if strings.Contains(homeBody, ">Tracks</a>") {
+		t.Fatalf("home navbar should not contain redundant Tracks link")
+	}
 	if strings.Contains(homeBody, "THE STACK") {
 		t.Fatalf("home page should not contain removed THE STACK caption")
+	}
+
+	// Resend page helper text
+	resendRec := httptest.NewRecorder()
+	mux.ServeHTTP(resendRec, httptest.NewRequest(http.MethodGet, "/resend-link", nil))
+	if resendRec.Code != http.StatusOK || !strings.Contains(resendRec.Body.String(), "Paystack payment receipt email") {
+		t.Fatalf("resend page missing Paystack receipt helper note")
 	}
 
 	// HTMX Category filter (Python only -> 2 books, no bundle)
@@ -821,5 +831,156 @@ func TestNullPageCountHidden(t *testing.T) {
 	}
 	if strings.Contains(rec.Body.String(), " pages<") {
 		t.Fatalf("expected page count hidden when NULL, found 'pages' label in output")
+	}
+}
+
+func TestSecurityHeaders(t *testing.T) {
+	srv, mux := newTestServer(t, "https://api.paystack.co")
+	srv.Config.AppURL = "https://manuals.devmanuals.dev"
+
+	handler := srv.SecurityHeaders(mux)
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	for header, wantSub := range map[string]string{
+		"Content-Security-Policy":   "script-src 'self' https://unpkg.com",
+		"X-Content-Type-Options":    "nosniff",
+		"X-Frame-Options":           "DENY",
+		"Referrer-Policy":           "strict-origin-when-cross-origin",
+		"Permissions-Policy":        "camera=()",
+		"Strict-Transport-Security": "max-age=31536000",
+	} {
+		got := rec.Header().Get(header)
+		if !strings.Contains(got, wantSub) {
+			t.Fatalf("header %s=%q missing %q", header, got, wantSub)
+		}
+	}
+
+	adminRec := httptest.NewRecorder()
+	handler.ServeHTTP(adminRec, httptest.NewRequest(http.MethodGet, "/admin/login", nil))
+	if !strings.Contains(adminRec.Header().Get("Cache-Control"), "no-store") {
+		t.Fatalf("expected Cache-Control: no-store on /admin/login, got %q", adminRec.Header().Get("Cache-Control"))
+	}
+}
+
+func TestCSRFProtection(t *testing.T) {
+	srv, mux := newTestServer(t, "https://api.paystack.co")
+	handler := srv.CSRFProtect(mux)
+
+	// Cross-origin Origin -> 403
+	req1 := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader("username=a&password=b"))
+	req1.Host = "manuals.devmanuals.dev"
+	req1.Header.Set("Origin", "https://evil.example")
+	rec1 := httptest.NewRecorder()
+	handler.ServeHTTP(rec1, req1)
+	if rec1.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for cross-origin Origin, got %d", rec1.Code)
+	}
+
+	// Origin: null -> 403
+	req2 := httptest.NewRequest(http.MethodPost, "/checkout/initialize", nil)
+	req2.Host = "manuals.devmanuals.dev"
+	req2.Header.Set("Origin", "null")
+	rec2 := httptest.NewRecorder()
+	handler.ServeHTTP(rec2, req2)
+	if rec2.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for Origin: null, got %d", rec2.Code)
+	}
+
+	// Sec-Fetch-Site: cross-site -> 403
+	req3 := httptest.NewRequest(http.MethodPost, "/resend-link", nil)
+	req3.Host = "manuals.devmanuals.dev"
+	req3.Header.Set("Sec-Fetch-Site", "cross-site")
+	rec3 := httptest.NewRecorder()
+	handler.ServeHTTP(rec3, req3)
+	if rec3.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for Sec-Fetch-Site: cross-site, got %d", rec3.Code)
+	}
+
+	// Cross-origin Referer -> 403
+	req4 := httptest.NewRequest(http.MethodPost, "/admin/login", nil)
+	req4.Host = "manuals.devmanuals.dev"
+	req4.Header.Set("Referer", "https://evil.example/attack.html")
+	rec4 := httptest.NewRecorder()
+	handler.ServeHTTP(rec4, req4)
+	if rec4.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for cross-origin Referer, got %d", rec4.Code)
+	}
+
+	// Same-origin Origin -> passes CSRF (reaches handler -> 401 bad creds)
+	req5 := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader("username=admin&password=wrong"))
+	req5.Host = "localhost:8080"
+	req5.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req5.Header.Set("Origin", "http://localhost:8080")
+	rec5 := httptest.NewRecorder()
+	handler.ServeHTTP(rec5, req5)
+	if rec5.Code != http.StatusUnauthorized {
+		t.Fatalf("expected same-origin request to pass CSRF and reach login handler (401), got %d", rec5.Code)
+	}
+
+	// Webhook excluded from CSRF (fails HMAC with 401, not 403)
+	req6 := httptest.NewRequest(http.MethodPost, "/webhooks/paystack", strings.NewReader(`{}`))
+	req6.Header.Set("Origin", "https://api.paystack.co")
+	rec6 := httptest.NewRecorder()
+	handler.ServeHTTP(rec6, req6)
+	if rec6.Code != http.StatusUnauthorized {
+		t.Fatalf("expected webhook to bypass CSRF and fail HMAC (401), got %d", rec6.Code)
+	}
+}
+
+func TestRateLimiterAndClientIP(t *testing.T) {
+	rl := NewRateLimiter(2, time.Minute)
+	h := rl.Middleware(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	for i := 1; i <= 2; i++ {
+		req := httptest.NewRequest(http.MethodPost, "/admin/login", nil)
+		req.RemoteAddr = "203.0.113.10:12345"
+		rec := httptest.NewRecorder()
+		h(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("request %d expected 200, got %d", i, rec.Code)
+		}
+	}
+
+	// Third request from same IP -> 429
+	req3 := httptest.NewRequest(http.MethodPost, "/admin/login", nil)
+	req3.RemoteAddr = "203.0.113.10:12345"
+	req3.Header.Set("X-Forwarded-For", "198.51.100.99") // Must be ignored for non-loopback peer
+	rec3 := httptest.NewRecorder()
+	h(rec3, req3)
+	if rec3.Code != http.StatusTooManyRequests || rec3.Header().Get("Retry-After") != "60" {
+		t.Fatalf("expected 429 with Retry-After: 60, got %d header=%q", rec3.Code, rec3.Header().Get("Retry-After"))
+	}
+
+	// Loopback peer (Caddy) trusts X-Forwarded-For
+	loopReq := httptest.NewRequest(http.MethodGet, "/", nil)
+	loopReq.RemoteAddr = "127.0.0.1:54321"
+	loopReq.Header.Set("X-Forwarded-For", "198.51.100.42, 10.0.0.1")
+	if got := clientIP(loopReq); got != "198.51.100.42" {
+		t.Fatalf("expected loopback clientIP to honor XFF, got %q", got)
+	}
+}
+
+func TestProductionConfigRejectsWeakSecrets(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("PAYSTACK_SECRET_KEY", "sk_live_real_key_value_123456")
+	t.Setenv("ADMIN_USERNAME", "owner")
+	t.Setenv("ADMIN_PASSWORD", "change_me_to_a_strong_password")
+	t.Setenv("SESSION_SECRET", "a-very-long-random-production-session-secret-1234567890")
+	if _, err := config.Load(); err == nil {
+		t.Fatalf("expected production config to reject placeholder ADMIN_PASSWORD")
+	}
+
+	t.Setenv("ADMIN_PASSWORD", "Str0ng!Pass#2026")
+	t.Setenv("SESSION_SECRET", "short-secret")
+	if _, err := config.Load(); err == nil {
+		t.Fatalf("expected production config to reject short SESSION_SECRET")
+	}
+
+	t.Setenv("SESSION_SECRET", "0123456789abcdef0123456789abcdef0123456789abcdef")
+	if _, err := config.Load(); err != nil {
+		t.Fatalf("expected valid production config to load cleanly, got %v", err)
 	}
 }

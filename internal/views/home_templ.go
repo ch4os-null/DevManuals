@@ -82,20 +82,33 @@ func HomePage(data HomePageData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></section><!-- About Section Banner --> <section id=\"about\" class=\"bg-[#EEF2F6] border-t border-[#E2E8F0] scroll-mt-16\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20\"><div class=\"flex flex-col lg:flex-row lg:items-center justify-between gap-8\"><div class=\"max-w-2xl\"><div class=\"font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#64748B]\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></section><!-- Upgraded Editorial About Section --> <section id=\"about\" class=\"bg-[#EEF2F6] border-t border-[#E2E8F0] scroll-mt-16\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24\"><div class=\"grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start\"><!-- Left: Mission and What You Get --><div class=\"lg:col-span-7\"><div class=\"font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#64748B]\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs("// ABOUT DEVMANUALS")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 137, Col: 30}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 138, Col: 30}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</div><h2 class=\"mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A]\">For developers who learn by building.</h2><p class=\"mt-3 text-base sm:text-lg text-[#64748B] leading-relaxed\">DevManuals is a digital bookshelf for practical programming guides you can return to as your skills grow.</p></div><div class=\"shrink-0\"><a href=\"#catalog\" class=\"inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors shadow-xs\"><span>Back to the catalog</span> <svg class=\"w-4 h-4\" viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z\" clip-rule=\"evenodd\"></path></svg></a></div></div></div></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</div><h2 class=\"mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-tight\">For developers who learn by building.</h2><p class=\"mt-4 text-base text-[#0F172A]/80 leading-relaxed max-w-2xl\">DevManuals is an independent digital bookshelf of practical, zero-fluff beginner programming manuals built from real engineering experience. Instead of scattered blog posts and hours of filler video, every manual gives you a clear mental model, working code examples, and a clean PDF reference you actually return to while writing software.</p><div class=\"mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4\"><div class=\"rounded-xl border border-[#E2E8F0] bg-white p-5\"><div class=\"font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]\">01 / Format</div><div class=\"mt-1.5 font-bold text-[#0F172A]\">DRM-free PDFs</div><p class=\"mt-1 text-xs text-[#64748B] leading-relaxed\">Instant download links after Paystack verification. Read offline on any device.</p></div><div class=\"rounded-xl border border-[#E2E8F0] bg-white p-5\"><div class=\"font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]\">02 / Tracks</div><div class=\"mt-1.5 font-bold text-[#0F172A]\">Web &amp; Python</div><p class=\"mt-1 text-xs text-[#64748B] leading-relaxed\">5-book Web &amp; JS track (HTML, CSS, JS, TS, Node.js) plus 2 dedicated Python manuals.</p></div><div class=\"rounded-xl border border-[#E2E8F0] bg-white p-5\"><div class=\"font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0D1B2A]\">03 / Approach</div><div class=\"mt-1.5 font-bold text-[#0F172A]\">Code-first guides</div><p class=\"mt-1 text-xs text-[#64748B] leading-relaxed\">Practical patterns and real examples written to build lasting engineering habits.</p></div></div><div class=\"mt-8\"><a href=\"#catalog\" class=\"inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#7EE7C6] hover:bg-[#64DFB9] text-[#0D1B2A] font-bold text-sm transition-colors shadow-xs\"><span>Back to the catalog</span> <svg class=\"w-4 h-4\" viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z\" clip-rule=\"evenodd\"></path></svg></a></div></div><!-- Right: Author Note Card --><div class=\"lg:col-span-5\"><div class=\"rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-xs\"><div class=\"font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs("// AUTHOR NOTE")
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/home.templ`, Line: 184, Col: 103}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div><div class=\"mt-4 flex items-center gap-4\"><div class=\"w-12 h-12 rounded-xl bg-[#0D1B2A] text-[#7EE7C6] font-mono font-bold text-base flex items-center justify-center shrink-0\">IA</div><div><h3 class=\"text-lg font-extrabold text-[#0F172A] tracking-tight\">Ibrahim Atoyebi</h3><p class=\"font-mono text-[11px] text-[#64748B]\">Full-Stack Engineer &middot; Cybersecurity (LAUTECH)</p></div></div><p class=\"mt-4 text-sm text-[#0F172A]/85 leading-relaxed\">I built DevManuals to give beginners the kind of clear, structured handbooks I wished I had when starting out. Every guide strips away unnecessary jargon and focuses on the fundamentals that help you ship real projects with confidence.</p><div class=\"mt-5 pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-mono text-[#64748B]\"><span>Instant Paystack Checkout</span> <a href=\"/resend-link\" class=\"text-[#0D1B2A] font-semibold hover:underline underline-offset-4\">Recover a link -&gt;</a></div></div></div></div></div></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
