@@ -500,7 +500,7 @@ func TestOrderStatusPollingAndPages(t *testing.T) {
 		t.Fatalf("home expected 200, got %d", homeRec.Code)
 	}
 	homeBody := homeRec.Body.String()
-	for _, want := range []string{"Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
+	for _, want := range []string{"/static/css/app.css?v=2", "bg-transparent border-b border-white/10", "min-h-screen w-full flex items-center overflow-hidden pt-20", "hero-dev.jpg", "from-slate-950/80 via-slate-950/55 to-slate-950/40", "Dev</span><span", "Read better.", "Build better.", "SAVE ₦10,000", "Complete 5-Book Web", "// THE CATALOG", "For developers who learn by building."} {
 		if !strings.Contains(homeBody, want) {
 			t.Fatalf("home page missing %q", want)
 		}
